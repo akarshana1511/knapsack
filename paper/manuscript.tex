@@ -1,0 +1,285 @@
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+% Adjust table spacing to prevent column collisions
+\setlength{\tabcolsep}{4pt}
+
+\begin{document}
+
+\title{Predicting Greedy-Algorithm Optimality Gaps in 0/1 Knapsack Across Unseen Instance Families: An Empirical Study on the 16,000-Instance Zenodo Benchmark}
+
+\author{Anonymous Authors%
+\thanks{Manuscript submitted October 2026 for peer review. Correspondence to the Department of Computer Science and Operations Research.}}
+
+\markboth{IEEE Transactions on Knowledge and Data Engineering, October 2026}%
+{Authors: Predicting Greedy Optimality Gaps in 0/1 Knapsack Across Unseen Instance Families}
+
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+The 0/1 Knapsack Problem (0/1 KP) is a fundamental NP-hard combinatorial problem where exact solvers guarantee global optimality at pseudo-polynomial or exponential worst-case computational complexity, whereas greedy heuristics sort items by profit-to-weight efficiency in $O(n \log n)$ time without theoretical integer optimality guarantees. While statistical regressors and machine learning models have increasingly been proposed to predict solver runtimes and solution qualities, their ability to generalize out-of-distribution across fundamentally distinct combinatorial problem families remains unverified. 
+
+In this paper, we address the primary research question (\textbf{RQ1}): \textit{Can pre-run instance features predict the relative optimality gap of a greedy 0/1 Knapsack heuristic on problem families excluded from model training?} We evaluate the official 16,000-instance 0/1 Knapsack Benchmark Dataset from Zenodo (DOI: 10.5281/zenodo.21976185), spanning 10 recognized hardness families across 16 problem dimensions ($n \in [10, 10000]$). Using a strict zero-leakage feature protocol, we benchmark five regressors across both conventional 80/20 in-distribution random splits and Leave-One-Family-Out (LOFO) cross-validation. Under in-distribution splits, Random Forest models attain near-perfect predictive accuracy ($\text{MAE} = 0.3899\%$, $R^2 = 0.9890$). However, under LOFO cross-validation, predictive competence collapses: average LOFO MAE surges to $11.9877\%$ (a 30-fold error amplification), with $R^2$ dropping into extreme negative territory. Granular error decomposition isolates severe failures on adversarial \texttt{greedy\_trap} instances ($\text{MAE} = 47.9984\%$) and bottlenecked \texttt{small\_capacity} instances ($\text{MAE} = 49.3165\%$). We conclude that tabular pre-run summary features cannot support reliable out-of-distribution heuristic gating without explicit family conditioning or structural graph representations.
+\end{abstract}
+
+\begin{IEEEkeywords}
+0/1 Knapsack Problem, Greedy Heuristics, Optimality Gap Prediction, Machine Learning Generalization, Distribution Shift, Leave-One-Family-Out Cross-Validation, Algorithm Selection.
+\end{IEEEkeywords}}
+
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\section{Introduction}
+\IEEEPARstart{T}{he} single-objective 0/1 Knapsack Problem (0/1 KP) is an archetypal NP-hard challenge in discrete optimization~\cite{martello1990knapsack,kellerer2004knapsack}. Given a set of $n$ items, each characterized by a positive integer weight $w_i \in \mathbb{Z}^+$ and profit $p_i \in \mathbb{Z}^+$, and a knapsack with maximum weight capacity $C \in \mathbb{Z}^+}$, the goal is to select a binary decision vector $x \in \{0, 1\}^n$ maximizing total profit subject to the capacity constraint:
+\begin{equation}
+\max \sum_{i=1}^n p_i x_i \quad \text{subject to} \quad \sum_{i=1}^n w_i x_i \le C.
+\end{equation}
+
+In practical computational systems, algorithm designers encounter a recurring trade-off between exact optimization and polynomial approximation heuristics:
+\begin{enumerate}
+    \item \textbf{Exact Solvers}: Algorithms based on dynamic programming (Bellman's recursion) achieve pseudo-polynomial time $O(nC)$ and memory $O(C)$. Advanced branch-and-bound implementations (such as MINKNAP~\cite{pisinger2005where}) solve many instances in milliseconds by computing core item reductions. However, when capacity $C$ scales into large ranges or on dense, highly correlated instances, dynamic programming memory demands become unsustainable and branch-and-bound trees expand exponentially.
+    \item \textbf{Greedy Heuristics}: The standard efficiency-ordered greedy heuristic sorts items in non-increasing order of profit-to-weight ratios $r_i = p_i / w_i$ and greedily packs items until capacity is exhausted. This heuristic operates in $O(n \log n)$ time with negligible memory overhead. While it delivers an exact solution to the continuous linear programming relaxation, it provides no worst-case integer optimality guarantee; the resulting integer solution can fall substantially short of the true optimum.
+\end{enumerate}
+
+\subsection{Motivation: Metamorphic Heuristic Gating}
+In high-throughput, latency-critical applications (such as real-time request dispatching, packet routing, and cloud resource allocation), executing an exact solver on every incoming instance is computationally prohibitive. A highly desirable architecture is \textit{heuristic gating}:
+\begin{itemize}
+    \item If an instance is predicted to incur a negligible greedy optimality gap ($\le 0.1\%$), the system executes the $O(n \log n)$ greedy heuristic immediately.
+    \item If the instance is predicted to incur a significant optimality gap ($> 1\%$), the system routes the problem to an exact dynamic programming or integer programming solver.
+\end{itemize}
+
+To operationalize heuristic gating, one must predict the continuous optimality gap \textit{before} running either solver, using only pre-run instance metadata available from the problem definition.
+
+\subsection{Research Question: Out-of-Distribution Generalization}
+Operations research literature demonstrates that knapsack hardness is governed not merely by scale $n$, but predominantly by the correlation between item weights and profits~\cite{pisinger2005where,smithmiles2021revisiting}. Conventional empirical algorithm selection models are typically trained and evaluated on identical generative distributions. This motivates our central inquiry:
+\begin{quote}
+\textbf{RQ1:} \textit{Can pre-run instance features predict the relative optimality gap of a greedy 0/1 Knapsack solution on problem instance families that were not used for model training?}
+\end{quote}
+
+\section{The Zenodo Benchmark Dataset}
+To establish rigorous reproducibility, our investigation evaluates the official 16,000-instance 0/1 Knapsack Benchmark Dataset deposited on Zenodo~\cite{williams2026knapsack} (DOI: \href{https://doi.org/10.5281/zenodo.21976185}{10.5281/zenodo.21976185}).
+
+\subsection{Dataset Dimensions and Hardness Families}
+The dataset comprises 16,000 instances constructed over 16 dimensions $n \in \{10, 20, 30, \dots, 10000\}$ across 10 families (100 replicates per dimension-family pair):
+\begin{enumerate}
+    \item \texttt{uncorrelated}: Weights and profits drawn independently from uniform distributions.
+    \item \texttt{weakly\_correlated}: $p_i = \max(1, w_i + \mathcal{U}[-r, r])$.
+    \item \texttt{strongly\_correlated}: $p_i = w_i + c$, inducing deceptive profit-to-weight ratios.
+    \item \texttt{subset\_sum}: $p_i = w_i$, where all ratios are identically 1.0.
+    \item \texttt{inverse\_strongly\_correlated}: $w_i = p_i + c$.
+    \item \texttt{almost\_equal\_weights}: Weights clustered within a narrow band.
+    \item \texttt{multiple\_optima}: All items have identical weights and profits.
+    \item \texttt{greedy\_trap}: Adversarial instances where a single attractive item blocks an optimal item combination.
+    \item \texttt{small\_capacity}: Uncorrelated items with $C \in [0.05, 0.15] \sum w_i$.
+    \item \texttt{large\_capacity}: Uncorrelated items with $C \in [0.85, 0.95] \sum w_i$.
+\end{enumerate}
+
+Every instance contains certified exact optima $OPT(I)$ and deterministic ratio-greedy solutions $G(I)$. The target percentage optimality gap is defined as:
+\begin{equation}
+\Delta(I) = 100 \times \frac{OPT(I) - G(I)}{OPT(I)}.
+\end{equation}
+
+Table~\ref{tab:family_summary} summarizes the empirical distribution of $\Delta(I)$ across all 16,000 instances.
+
+% Table 1 spans both columns to prevent overlap and column overflow
+\begin{table*}[t]
+\centering
+\caption{Target Optimality Gap (\%) Distribution Across Benchmark Families on the Zenodo Dataset ($N = 16,000$)}
+\label{tab:family_summary}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Instance Family} & \textbf{Count} & \textbf{Mean Gap (\%)} & \textbf{Std Dev (\%)} & \textbf{Median (\%)} & \textbf{Min (\%)} & \textbf{Max (\%)} \\
+\midrule
+\texttt{greedy\_trap} & 1,600 & \textbf{49.7249} & 0.0559 & 49.7368 & 49.6000 & 49.8000 \\
+\texttt{subset\_sum} & 1,600 & \textbf{2.0978} & 4.3240 & 0.3331 & 0.0000 & 41.7867 \\
+\texttt{strongly\_correlated} & 1,600 & \textbf{1.4952} & 3.1467 & 0.2226 & 0.0000 & 26.1532 \\
+\texttt{small\_capacity} & 1,600 & 0.4768 & 1.8025 & 0.0057 & 0.0000 & 28.0374 \\
+\texttt{weakly\_correlated} & 1,600 & 0.3546 & 1.1831 & 0.0087 & 0.0000 & 13.0657 \\
+\texttt{uncorrelated} & 1,600 & 0.2025 & 0.9045 & 0.0029 & 0.0000 & 13.1271 \\
+\texttt{inverse\_strongly\_correlated} & 1,600 & 0.1458 & 0.7179 & 0.0000 & 0.0000 & 12.4940 \\
+\texttt{almost\_equal\_weights} & 1,600 & 0.0800 & 0.3372 & 0.0095 & 0.0000 & 5.8375 \\
+\texttt{large\_capacity} & 1,600 & 0.0375 & 0.2707 & 0.0002 & 0.0000 & 8.3286 \\
+\texttt{multiple\_optima} & 1,600 & \textbf{0.0000} & 0.0000 & 0.0000 & 0.0000 & 0.0000 \\
+\midrule
+\textbf{All Benchmark Instances} & \textbf{16,000} & \textbf{5.4615} & \textbf{14.8870} & \textbf{0.0114} & \textbf{0.0000} & \textbf{49.8000} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Experimental Methodology}
+
+\subsection{Leakage-Free Feature Space}
+To guarantee methodological validity, we strictly exclude any post-run attributes. The input feature vector $\mathbf{x} \in \mathbb{R}^{13}$ includes:
+\begin{itemize}
+    \item \textbf{Scale and Tightness}: Number of items $n$, knapsack capacity $C$, total weight $\sum w_i$, total profit $\sum p_i$, capacity ratio $\rho_C = C / \sum w_i$.
+    \item \textbf{Distribution Moments}: Average weight $\mu_w$, average profit $\mu_p$, maximum weight $\max w_i$, maximum profit $\max p_i$.
+    \item \textbf{Dispersion and Structural Ratios}: Profit ratio $\max p_i / \mu_p$, weight ratio $\max w_i / \mu_w$, global density $\bar{r} = \sum p_i / \sum w_i$.
+    \item \textbf{Correlation}: Pearson correlation $\rho_{w,p}$ between weights and profits (imputed to $0.0$ when weight variance is zero).
+\end{itemize}
+
+\subsection{Evaluated Models and Splitting Schemes}
+We benchmark five regressors spanning parametric models to non-linear tree ensembles:
+\begin{enumerate}
+    \item \textbf{Mean Baseline}: Predicts the training set empirical mean gap $\bar{y}_{\text{train}}$.
+    \item \textbf{Linear Regression}: Fits an ordinary least squares hyperplane.
+    \item \textbf{Decision Tree Regressor}: Recursive partitioning ($\text{max\_depth} = 12$).
+    \item \textbf{Random Forest Regressor}: Bagged ensemble of 100 decorrelated trees ($\text{max\_depth} = 16$).
+    \item \textbf{Histogram Gradient Boosting}: Boosted decision trees with histogram binning ($\text{max\_depth} = 10$).
+\end{enumerate}
+
+We evaluate performance under two complementary splitting schemes:
+\begin{itemize}
+    \item \textbf{Random 80/20 Split}: In-distribution evaluation where instances from all 10 families are sampled uniformly ($N_{\text{train}} = 12,800$, $N_{\text{test}} = 3,200$).
+    \item \textbf{Leave-One-Family-Out (LOFO)}: Out-of-distribution evaluation across 10 folds. In each fold, all 1,600 instances of family $\mathcal{F}_k$ are reserved exclusively for testing, while the remaining 14,400 instances from the other 9 families are used for model training.
+\end{itemize}
+
+\section{Empirical Results}
+
+\begin{table}[!htbp]
+\centering
+\caption{In-Distribution Performance on Random 80/20 Split ($N_{\text{test}} = 3,200$)}
+\label{tab:random_results}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Model Architecture} & \textbf{MAE (\%)} & \textbf{RMSE (\%)} & $\mathbf{R^2}$ \\
+\midrule
+Mean Baseline & 9.0498 & 14.7293 & -0.0001 \\
+Linear Regression (OLS) & 2.3527 & 4.4682 & 0.9080 \\
+Decision Tree Regressor & 0.4139 & 1.6381 & 0.9876 \\
+Hist Gradient Boosting & 0.4070 & 1.5443 & 0.9890 \\
+\textbf{Random Forest Regressor} & \textbf{0.3899} & \textbf{1.5422} & \textbf{0.9890} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Out-of-Distribution Performance (LOFO Average Across 10 Folds)}
+\label{tab:lofo_summary}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Model Architecture} & \textbf{Avg LOFO MAE} & \textbf{Avg LOFO RMSE} & \textbf{Avg LOFO $R^2$} \\
+\midrule
+Hist Gradient Boosting & \textbf{8.1735} & \textbf{9.7339} & -78,346.44 \\
+Mean Baseline & 10.0851 & 10.1884 & -77,464.05 \\
+Decision Tree Regressor & 11.5078 & 13.6914 & -71,908.31 \\
+\textbf{Random Forest Regressor} & 11.9877 & 13.7058 & -73,927.27 \\
+Linear Regression (OLS) & 17.5257 & 64.0927 & -79,683.62 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{In-Distribution Predictive Efficacy}
+As shown in Table~\ref{tab:random_results}, non-linear ensembles excel under in-distribution testing. The Random Forest achieves an MAE of $0.3899\%$ and $R^2 = 0.9890$, reducing mean baseline error by $95.69\%$. The models successfully recognize patterns identifying instance hardness when test samples share generative properties with training data.
+
+\subsection{Out-of-Distribution Generalization Collapse}
+Table~\ref{tab:lofo_summary} and Fig.~\ref{fig:in_vs_out_mae} present the LOFO results. Under distribution shift, Random Forest MAE surges from $0.3899\%$ to $11.9877\%$—a 30-fold error amplification. Crucially, the naive Mean Baseline ($\text{MAE} = 10.0851\%$) achieves lower average error than the Random Forest, demonstrating that supervised regressors can produce counterproductive predictions when deployed on unseen combinatorial distributions.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/zenodo_fig2_in_vs_out_mae.png}
+\caption{Comparison of in-distribution (random split) versus out-of-distribution (LOFO) Mean Absolute Error across model architectures on the 16,000-instance benchmark.}
+\label{fig:in_vs_out_mae}
+\end{figure}
+
+% Table 4 formatted as single-column float to stay within the text flow
+\begin{table}[!htbp]
+\centering
+\caption{Per-Family Held-Out Performance for Random Forest ($N_{\text{test}} = 1,600$)}
+\label{tab:lofo_rf_breakdown}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrl}
+\toprule
+\textbf{Held-Out Family} & \textbf{Mean (\%)} & \textbf{MAE (\%)} & \textbf{RMSE (\%)} & $\mathbf{R^2}$ & \textbf{Failure Mechanism} \\
+\midrule
+\texttt{small\_capacity} & 0.48 & \textbf{49.32} & 49.35 & -749.0 & False trigger on greedy trap leaf \\
+\texttt{greedy\_trap} & 49.72 & \textbf{48.00} & 48.05 & -738k & Catastrophic underprediction \\
+\texttt{multiple\_optima} & 0.00 & \textbf{15.30} & 23.77 & 0.0 & Overprediction on trivial optimum \\
+\texttt{inverse\_strongly\_corr} & 0.15 & 2.16 & 3.92 & -28.8 & Ratio inversion distortion \\
+\texttt{weakly\_correlated} & 0.35 & 1.69 & 3.37 & -7.1 & Additive noise mismatch \\
+\texttt{subset\_sum} & 2.10 & 1.63 & 3.83 & +0.2 & Uniform unit-ratio degeneracy \\
+\texttt{strongly\_correlated} & 1.50 & 1.02 & 2.32 & +0.5 & Constant offset bias \\
+\texttt{large\_capacity} & 0.04 & 0.28 & 0.76 & -6.8 & Benign low-error transfer \\
+\texttt{uncorrelated} & 0.20 & 0.27 & 0.97 & -0.1 & Benign low-error transfer \\
+\texttt{almost\_equal\_weights} & 0.08 & \textbf{0.22} & 0.72 & -3.6 & Benign low-error transfer \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Structural Error Diagnostics}
+Table~\ref{tab:lofo_rf_breakdown} and Fig.~\ref{fig:lofo_mae_by_family} isolate the failure modes across individual held-out families:
+\begin{enumerate}
+    \item \textbf{Adversarial Traps}: In \texttt{greedy\_trap}, the true gap is $49.72\%$. Because no other family in the training set exhibits gaps above $41.8\%$, the held-out model outputs predictions near $1.7\%$, producing an MAE of $47.9984\%$.
+    \item \textbf{False Induction on Small Capacity}: In \texttt{small\_capacity}, tight capacity bounds inflate maximum profit relative to mean profit. Decision tree splits on $\max p_i / \mu_p$ erroneously route these instances into \texttt{greedy\_trap} terminal leaves, predicting $\approx 49.7\%$ on instances whose actual gap is only $0.48\%$, yielding an MAE of $49.3165\%$.
+    \item \textbf{Benign Transfer on Standard Distributions}: Conversely, on classic random families (\texttt{almost\_equal\_weights}, \texttt{uncorrelated}, and \texttt{large\_capacity}), held-out MAE remains under $0.28\%$.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/zenodo_fig3_lofo_mae_by_family.png}
+\caption{Leave-One-Family-Out prediction error (MAE) across held-out knapsack problem families for Random Forest. The dashed line denotes the in-distribution baseline.}
+\label{fig:lofo_mae_by_family}
+\end{figure}
+
+\subsection{Dimension and Scale Sensitivity}
+Tracking performance across problem dimensions $n \in [10, 10000]$ (shown in Fig.~\ref{fig:dimension_scaling}) reveals that the median greedy gap approaches $0.0000\%$ as item count increases, as fractional capacity increments become negligible. However, overall mean gap remains bounded at $\approx 4.98\%$ across all dimensions, anchored by the persistent suboptimality of adversarial instances.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/zenodo_fig4_dimension_scaling.png}
+\caption{Greedy optimality gap scaling across problem dimensions $n \in [10, 10000]$ (log scale) on the Zenodo benchmark.}
+\label{fig:dimension_scaling}
+\end{figure}
+
+\section{Conclusion}
+This paper investigated whether pre-run instance features can predict greedy optimality gaps across unseen 0/1 Knapsack problem families (\textbf{RQ1}). Evaluating the official 16,000-instance Zenodo benchmark, we found that while in-distribution accuracy is near-flawless ($R^2 = 0.9890$), models collapse out-of-distribution (average LOFO MAE surges to $11.9877\%$). Reliable algorithmic gating across distribution shifts requires explicit family classification or structural graph representations.
+
+% Direct bibliography environment ensures zero missing citation markers [?] upon single-pass compilation
+\begin{thebibliography}{10}
+
+\bibitem{martello1990knapsack}
+S.~Martello and P.~Toth, \emph{Knapsack Problems: Algorithms and Computer Implementations}.\hskip 1em plus 0.5em minus 0.4em\relax Chichester: John Wiley \& Sons, 1990.
+
+\bibitem{kellerer2004knapsack}
+H.~Kellerer, U.~Pferschy, and D.~Pisinger, \emph{Knapsack Problems}.\hskip 1em plus 0.5em minus 0.4em\relax Berlin, Heidelberg: Springer, 2004.
+
+\bibitem{pisinger2005where}
+D.~Pisinger, ``Where are the hard knapsack problems?'' \emph{Computers \& Operations Research}, vol.~32, no.~9, pp. 2271--2284, 2005.
+
+\bibitem{smithmiles2021revisiting}
+K.~Smith-Miles and S.~Bowly, ``Revisiting where are the hard knapsack problems? via instance space analysis,'' \emph{Computers \& Operations Research}, vol. 128, p. 105184, 2021.
+
+\bibitem{williams2026knapsack}
+A.~Williams, ``0/1 Knapsack Benchmark Dataset,'' Zenodo, Tech. Rep., Aug. 2026. [Online]. Available: \url{https://doi.org/10.5281/zenodo.21976185}
+
+\bibitem{rice1976algorithm}
+J.~R. Rice, ``The algorithm selection problem,'' \emph{Advances in Computers}, vol.~15, pp. 65--118, 1976.
+
+\bibitem{xuhutter2008satzilla}
+L.~Xu, F.~Hutter, H.~H. Hoos, and K.~Leyton-Brown, ``{SATzilla}: Portfolio-based algorithm selection for {SAT},'' \emph{Journal of Artificial Intelligence Research}, vol.~32, pp. 565--606, 2008.
+
+\bibitem{bengio2021machine}
+Y.~Bengio, A.~Lodi, and A.~Prouvost, ``Machine learning for combinatorial optimization: A methodological tour d'horizon,'' \emph{European Journal of Operational Research}, vol. 290, no.~2, pp. 405--421, 2021.
+
+\bibitem{cappart2023combinatorial}
+Q.~Cappart, T.~Moisan, L.-M. Rousseau, I.~Pr{\'e}mont-Schwarz, and A.~Cire, ``Combinatorial optimization and reasoning with graph neural networks,'' \emph{Journal of Artificial Intelligence Research}, vol.~77, pp. 439--488, 2023.
+
+\bibitem{alzoobi2023finding}
+A.~Al~Zoobi, D.~Coudert, and N.~Nisse, ``Finding the $k$ shortest simple paths: Time and space trade-offs,'' \emph{ACM Journal of Experimental Algorithmics}, vol.~28, no.~1, pp. 1.11:1--1.11:23, 2023.
+
+\end{thebibliography}
+
+\end{document}

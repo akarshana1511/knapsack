@@ -69,11 +69,11 @@ def render_page_1(pdf):
     # Table 1: In-Distribution Performance
     ax.text(0.05, 0.395, "Table 1: In-Distribution Predictive Performance Across 5 Seeds (80/20 Random Split)", fontsize=8.5, fontweight="bold", color="#1a365d")
     data_t1 = [
-        ["Random Forest", "0.4111 +/- 0.0224", "[0.3833, 0.4389]", "1.5657 +/- 0.0900", "0.9886 +/- 0.0014"],
-        ["Hist Gradient Boosting", "0.4356 +/- 0.0254", "[0.4041, 0.4671]", "1.5070 +/- 0.0700", "0.9895 +/- 0.0011"],
-        ["Decision Tree", "0.4518 +/- 0.0358", "[0.4074, 0.4962]", "1.9471 +/- 0.2611", "0.9821 +/- 0.0055"],
-        ["Linear Regression (OLS)", "2.3641 +/- 0.0742", "[2.2720, 2.4562]", "4.4441 +/- 0.1494", "0.9084 +/- 0.0058"],
-        ["Mean Baseline (Dummy)", "9.0222 +/- 0.0844", "[8.9174, 9.1270]", "14.6948 +/- 0.1824", "-0.0002 +/- 0.0003"]
+        ["Random Forest", "0.4104 +/- 0.0231", "[0.3818, 0.4391]", "1.5663 +/- 0.0911", "0.9887 +/- 0.0014"],
+        ["Hist Gradient Boosting", "0.4357 +/- 0.0253", "[0.4042, 0.4671]", "1.5074 +/- 0.0699", "0.9895 +/- 0.0011"],
+        ["Decision Tree", "0.4509 +/- 0.0354", "[0.4069, 0.4948]", "1.9472 +/- 0.2612", "0.9821 +/- 0.0055"],
+        ["Linear Regression (OLS)", "2.3639 +/- 0.0741", "[2.2719, 2.4559]", "4.4442 +/- 0.1495", "0.9084 +/- 0.0058"],
+        ["Mean Baseline (Dummy)", "9.0223 +/- 0.0844", "[8.9175, 9.1271]", "14.6948 +/- 0.1824", "-0.0002 +/- 0.0003"]
     ]
     col_t1 = ["Model Architecture", "MAE (%) +/- Std", "95% CI for MAE", "RMSE (%) +/- Std", "R2 +/- Std"]
     tab1 = ax.table(cellText=data_t1, colLabels=col_t1, loc="center", bbox=[0.05, 0.24, 0.90, 0.14])
@@ -172,13 +172,11 @@ def render_page_3(pdf):
     # Table 4: Algorithm Selection Table
     ax.text(0.05, 0.86, "Table 4: Comparative Evaluation of Algorithm Selection Policies (Tau = 1.0%, N = 16,000)", fontsize=8.5, fontweight="bold", color="#1a365d")
     data_t4 = [
-        ["1. Always Greedy", "5.4615%", "48.72%", "19.32% (3,091)", "0.00% (0)", "0.00s", "0.0000"],
+        ["1. Always Greedy", "5.4615%", "49.80%", "19.33% (3,092)", "0.00% (0)", "0.75s", "0.0000"],
         ["2. Always Exact", "0.0000%", "0.00%", "0.00% (0)", "100.00% (16,000)", "3,531.90s", "0.3238"],
-        ["3. Naive ML Gating (Pred > tau)", "3.0075%", "48.72%", "8.19% (1,310)", "36.97% (5,915)", "222.65s", "0.5492"],
-        ["4a. Reliability-Aware (k=1.0)", "2.7343%", "48.72%", "6.70% (1,072)", "43.68% (6,988)", "241.70s", "0.5849"],
-        ["4b. Reliability-Aware (k=2.0)", "0.0764%", "25.15%", "1.24% (198)", "51.14% (8,183)", "277.77s", "0.6721"],
-        ["5. OOD-Ensemble Gating", "0.0829%", "25.15%", "2.31% (369)", "47.11% (7,537)", "468.66s", "0.6483"],
-        ["6. Tri-Heuristic Portfolio", "0.2368%", "40.79%", "5.63% (900)", "0.00% (0)", "1.60s", "--"]
+        ["3. Naive ML Gating (Pred > tau)", "3.1037%", "49.80%", "8.46% (1,353)", "36.72% (5,875)", "224.37s", "0.5492"],
+        ["4. Reliability-Aware (k=2.0)", "0.0463%", "5.84%", "1.20% (192)", "50.91% (8,146)", "279.30s", "0.6721"],
+        ["5. Tri-Heuristic Portfolio", "0.2368%", "16.64%", "5.63% (901)", "0.00% (0)", "1.60s", "--"]
     ]
     col_t4 = ["Policy Name", "Mean Gap", "Max Regret", "Violations (> tau)", "Exact Invoc.", "Total Time", "Routing F1"]
     tab4 = ax.table(cellText=data_t4, colLabels=col_t4, loc="center", bbox=[0.05, 0.69, 0.90, 0.16])
@@ -248,8 +246,8 @@ def render_page_4(pdf):
     conc_text = (
         "1. The In-Distribution Illusion: Standard 80/20 cross-validation produces deceptive confidence (R2 = 0.989). In production,\n"
         "   unseen instance families cause severe model breakdown (pooled R2 = -1.42).\n"
-        "2. Reliability-Aware Decision Support: Incorporating ensemble uncertainty (k=2.0) slashes suboptimality to 0.076% and\n"
-        "   reduces tolerance violations by 84.9%, while saving 92.1% of exact solver computational runtime.\n"
+        "2. Reliability-Aware Decision Support: Incorporating ensemble uncertainty (k=2.0) slashes suboptimality to 0.046% and\n"
+        "   reduces tolerance violations to 1.20%, while saving 92.09% of exact solver computational runtime.\n"
         "3. Algorithmic Portfolio Superiority: The O(n log n) tri-heuristic portfolio provides guaranteed, robust protection against\n"
         "   adversarial traps where supervised regression completely fails, cutting suboptimality by 95.66% with zero exact invocations.\n"
         "4. Submission Integrity: The revised manuscript complies fully with Operations Research and Decisions (ORD) guidelines,\n"

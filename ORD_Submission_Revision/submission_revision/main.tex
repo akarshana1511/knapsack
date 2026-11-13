@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[margin=2.5cm]{geometry}
-\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{microtype}
@@ -9,6 +9,8 @@
 \usepackage{cite}
 \usepackage{tabularx}
 \usepackage{authblk}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 
 \hypersetup{
     colorlinks=true,
@@ -17,7 +19,7 @@
     urlcolor=blue!70!black
 }
 
-\title{\textbf{Reliability-Aware Algorithm Selection for the 0/1 Knapsack Problem: Generalization Limits and Robust Decision Support}}
+\title{\textbf{Reliability-Aware Algorithm Selection for the 0/1 Knapsack Problem Under Distribution Shift}}
 
 \author[1]{Mithun Surya K. Y.\thanks{Corresponding Author: \texttt{mithunsurya1313@gmail.com}}}
 \author[1]{Akarshana S.\thanks{Contact: \texttt{akarshanasankar@gmail.com}}}
@@ -31,43 +33,68 @@
 \maketitle
 
 \begin{abstract}
-Predicting heuristic solution quality prior to execution is a cornerstone of intelligent algorithm selection in operations research. In the 0/1 Knapsack Problem (0/1 KP), Dantzig's density-based greedy heuristic runs in $O(n \log n)$ time but provides no integer optimality guarantee. We investigate whether pre-run instance features can predict the greedy optimality gap and support reliable algorithm selection across unseen instance distributions. Evaluating the official 16,000-instance Zenodo benchmark across 10 hardness families and 16 dimensions ($n \in [10, 10000]$), we demonstrate a severe generalization paradox: while tree-based ensembles achieve high accuracy under standard random splits ($\text{MAE} = 0.41\%$, $R^2 = 0.989$), performance collapses catastrophically under Leave-One-Family-Out (LOFO) cross-validation ($\text{MAE} = 11.99\%$, pooled $R^2 = -1.42$). Forensic analysis isolates two dominant failure modes: adversarial ratio traps ($\text{MAE} = 48.00\%$) and capacity-bottleneck false triggers ($\text{MAE} = 49.32\%$). To overcome this collapse, we formulate an uncertainty-gated decision support system that routes instances to an exact solver only when predictive risk exceeds a tolerance threshold. This reliability-aware gating reduces suboptimality from 3.01\% to 0.08\% while eliminating 92.1\% of exact solver computational time. Furthermore, we establish that an $O(n \log n)$ tri-heuristic portfolio achieves an overall suboptimality gap of 0.24\% across all 16,000 instances with zero exact solver invocations, proving that algorithmic diversity provides fundamentally stronger protection against distribution shift than standalone tabular regressors.
+Predicting heuristic solution quality prior to execution is a central challenge in algorithm selection and automated decision support for combinatorial optimization. For the classic NP-hard 0/1 Knapsack Problem (0/1 KP), Dantzig's density-based greedy heuristic runs in $O(n \log n)$ time but offers no non-trivial integer optimality guarantee. We investigate whether pre-run instance features can predict the greedy optimality gap and support reliable algorithm selection across unseen instance families. Conducting an extensive empirical evaluation on the certified 16,000-instance Zenodo benchmark across 10 hardness families and 16 dimensions ($n \in [10, 10000]$), we uncover a profound generalization paradox: while non-linear tree ensembles achieve exceptional accuracy under standard 80/20 random splits ($\text{MAE} = 0.4104\% \pm 0.0231\%$, $R^2 = 0.9887 \pm 0.0014$), their predictive capacity collapses catastrophically under Leave-One-Family-Out (LOFO) evaluation ($\text{MAE} = 11.9877\%$, pooled $R^2 = -1.4178$). Forensic decomposition isolates two dominant failure mechanisms: adversarial ratio extrapolation ($\text{MAE} = 47.9984\%$ on \texttt{greedy\_trap}) and capacity-bottleneck inductive misrouting ($\text{MAE} = 49.3165\%$ on \texttt{small\_capacity}). To establish safe operational deployment, we develop a reliability-aware algorithm selection framework combining pre-run instance features, ensemble dispersion uncertainty, and an axis-aligned feature-range outlier check. At a 1.0\% tolerance threshold, this policy slashes mean realized suboptimality from 3.1037\% to 0.0463\% and suppresses tolerance violations from 8.46\% to 1.20\%, while securing an independently verified 92.09\% net wall-clock time reduction ($12.65\times$ speedup) over exact solving. Concurrently, we demonstrate that an $O(n \log n)$ tri-heuristic portfolio achieves an average gap of 0.2368\% with zero exact-solver invocations ($2,207\times$ speedup), establishing that algorithmic diversity provides structural defense against distribution shift.
 \end{abstract}
 
-\textbf{Keywords:} 0/1 knapsack problem, algorithm selection, decision support systems, heuristic optimality gaps, distribution shift, uncertainty quantification.
+\textbf{Keywords:} 0/1 knapsack problem, algorithm selection, decision support systems, heuristic optimality gaps, distribution shift, uncertainty quantification, algorithm portfolios.
 
 \section{Introduction}
+\label{sec:introduction}
 
-The single-objective 0/1 Knapsack Problem (0/1 KP) is a foundational NP-hard problem in combinatorial optimization, mathematical programming, and operational decision-making~\cite{martello1990knapsack,kellerer2004knapsack}. It serves as an algorithmic primitive in capital budgeting, cargo loading, network routing, and energy resource allocation~\cite{pisinger2005where}. Given $n$ items, each characterized by a positive integer profit $p_i$ and weight $w_i$, and a knapsack with integer capacity $C$, the goal is to select an item subset maximizing total profit subject to the knapsack capacity constraint:
+The single-objective 0/1 Knapsack Problem (0/1 KP) is a fundamental NP-hard model in operations research, mathematical programming, and discrete optimization~\cite{martello1990knapsack,kellerer2004knapsack}. It arises as a direct subproblem in capital budgeting, cargo loading, decentralized cloud scheduling, cutting-stock decomposition, and energy management~\cite{pisinger2005where,bengio2021machine}. Given $n$ items characterized by integer profits $p_i \in \mathbb{Z}^+$ and weights $w_i \in \mathbb{Z}^+$, together with a total knapsack capacity $C \in \mathbb{Z}^+$, the objective is to maximize aggregate profit subject to the capacity constraint:
 \begin{equation}
+\label{eq:kp_formulation}
 \max \sum_{i=1}^n p_i x_i \quad \text{subject to} \quad \sum_{i=1}^n w_i x_i \le C, \quad x_i \in \{0, 1\} \quad \forall i \in \{1, \dots, n\}.
 \end{equation}
 
-In real-time computational environments, optimization engines face a recurring dilemma between exact solvers and polynomial approximation heuristics~\cite{bengio2021machine}. Exact dynamic programming executes in pseudo-polynomial time $O(nC)$ with memory footprint $O(C)$, while branch-and-cut integer linear programming solvers exhibit exponential worst-case complexity~\cite{wolsey1998integer}. When knapsack capacity $C$ scales to large ranges or when item profits and weights correlate strongly, exact methods incur prohibitive runtime and memory penalties~\cite{pisinger2005where}. Conversely, Dantzig's classical efficiency-ordered greedy heuristic sorts items by profit-to-weight density ratios ($r_i = p_i / w_i$) in $O(n \log n)$ time~\cite{dantzig1957discrete}. While greedy density sorting solves the continuous linear programming relaxation to exact optimality, it yields no integer optimality guarantee; in pathological cases, it forfeits substantial integer profit~\cite{kellerer2004knapsack}.
+In time-sensitive computational environments, optimization systems face a perpetual dilemma between exact mathematical solvers and polynomial-time heuristics~\cite{bengio2021machine}. Exact dynamic programming scales pseudo-polynomially in $O(nC)$ time with $O(C)$ memory footprint, while branch-and-cut linear programming solvers encounter exponential worst-case search trees when profits and weights correlate strongly or when $C$ is large~\cite{pisinger2005where,wolsey1998integer}. Conversely, Dantzig's classical efficiency-ordered greedy heuristic sorts items by profit-to-weight density ratios ($r_i = p_i / w_i$) in $O(n \log n)$ time~\cite{dantzig1957discrete}. While density sorting solves the continuous linear programming relaxation to optimality, it yields no integer optimality guarantee; on adversarial or structured instances, it can forfeit large fractions of the optimal profit~\cite{kellerer2004knapsack}.
 
-To arbitrate between exact methods and fast heuristics, researchers have increasingly investigated \textit{algorithm selection} and \textit{heuristic gating}~\cite{rice1976algorithm,kotthoff2014algorithm}. In this paradigm, cheap summary statistics extracted from an unsolved instance feed a predictive machine learning model to estimate the likely optimality gap before solver execution. If the predicted gap is negligible (e.g., $\le 0.5\%$), the system executes the greedy heuristic immediately; otherwise, it routes the instance to an exact solver~\cite{xu2008satzilla}.
+To arbitrate between exact methods and fast heuristics, researchers have developed \textit{algorithm selection} and \textit{heuristic gating} architectures~\cite{rice1976algorithm,kotthoff2014algorithm,xu2008satzilla}. In this paradigm, pre-run summary statistics extracted from an unsolved instance are fed into a supervised regressor to estimate the heuristic optimality gap prior to execution. If the predicted gap is acceptable (e.g., $\le 1.0\%$), the fast heuristic is executed; otherwise, the instance is escalated to an exact solver backend~\cite{xu2008satzilla,bischl2016aslib}.
 
-However, conventional machine learning evaluations assume that training and testing instances originate from identical generative distributions (independent and identically distributed, i.i.d.). In operational practice, incoming workloads undergo severe distribution shifts caused by changing market dynamics, seasonal supply fluctuations, or adversarial inputs~\cite{smithmiles2021revisiting}. This motivates our primary research inquiry:
+However, standard machine learning paradigms assume that training and deployment workloads originate from identical distributions (independent and identically distributed, i.i.d.). In operational reality, incoming instances undergo structural distribution shifts driven by changing supply constraints, novel item distributions, or adversarial perturbations~\cite{smithmiles2021revisiting}. This motivates our central research question:
 \begin{quote}
-\textbf{Research Question:} \textit{Can pre-run instance features reliably predict the optimality gap of a greedy 0/1 knapsack heuristic on problem families that were excluded from model training, and can prediction uncertainty enable robust algorithm selection?}
+\textbf{Research Question:} \textit{Can pre-run instance features reliably predict greedy heuristic optimality gaps on 0/1 knapsack families excluded from training, and can predictive uncertainty support safe algorithm selection under distribution shift?}
 \end{quote}
 
-In this paper, we conduct an extensive empirical study on the certified 16,000-instance Zenodo benchmark~\cite{williams2026knapsack}. We show that while supervised regressors achieve near-flawless accuracy under random splits, they fail catastrophically when evaluated out-of-distribution under Leave-One-Family-Out (LOFO) cross-validation. To bridge the gap between empirical failure and operational decision support, we develop and validate a reliability-aware algorithm selection framework that combines expected gap predictions with ensemble epistemic uncertainty.
+In this paper, we conduct an extensive scientific investigation on the certified 16,000-instance Zenodo benchmark~\cite{williams2026knapsack}. We uncover an acute generalization paradox: models achieving near-perfect in-distribution accuracy collapse completely out-of-distribution. To resolve this vulnerability, we establish and validate a reliability-aware algorithm selection framework that combines pre-run features, ensemble epistemic uncertainty, and a feature-range outlier check.
 
 \section{Related Work}
+\label{sec:related_work}
 
-\subsection{0/1 Knapsack Algorithms and Hardness Landscapes}
-The computational difficulty of the 0/1 Knapsack Problem is not governed solely by dimension $n$, but fundamentally by the mathematical correlation between item weights and profits~\cite{pisinger2005where}. Classic operations research investigations demonstrate that while uncorrelated instances are easily solved by dynamic programming or core-item branch-and-bound implementations such as MINKNAP~\cite{pisinger2005where}, strongly correlated and subset-sum instances generate substantial duality gaps between the linear relaxation and integer optimum, expanding branch-and-bound search trees exponentially~\cite{martello1990knapsack,kellerer2004knapsack}. Smith-Miles and Bowly~\cite{smithmiles2021revisiting} generalized these findings using instance space analysis, proving that knapsack hardness spans multifaceted morphological frontiers.
+\subsection{0/1 Knapsack Hardness and Structural Complexity}
+The computational tractability of 0/1 KP is dictated not merely by dimension $n$, but fundamentally by the mathematical correlation structure between weights and profits~\cite{pisinger2005where}. Classical investigations show that while uncorrelated instances are solved easily by core-item branch-and-bound (e.g., MINKNAP) or dynamic programming, strongly correlated and subset-sum instances exhibit near-zero duality gaps between the continuous relaxation and the integer optimum, inducing astronomical branch-and-bound search spaces~\cite{martello1990knapsack,kellerer2004knapsack}. Smith-Miles and Bowly~\cite{smithmiles2021revisiting} expanded this landscape via instance space analysis, showing that knapsack difficulty forms complex morphological clusters across feature spaces.
 
-\subsection{Algorithm Selection and Predictive Decision Support}
-Rice's seminal algorithm selection framework~\cite{rice1976algorithm} laid the theoretical foundation for mapping problem features to algorithm performance. Successful modern implementations, such as SATzilla for propositional satisfiability~\cite{xu2008satzilla} and portfolio selectors for mixed-integer programming~\cite{bischl2016aslib}, rely on empirical performance models. In recent years, machine learning for combinatorial optimization has attracted extensive attention~\cite{bengio2021machine,cappart2023combinatorial}. However, existing knapsack algorithm selectors predominantly evaluate models on synthetic in-distribution benchmarks. When algorithms encounter unseen structural distributions, point predictors frequently fail to generalize~\cite{kotthoff2014algorithm}.
+\subsection{Algorithm Selection and Performance Prediction}
+Rice's seminal framework~\cite{rice1976algorithm} laid the foundation for algorithm selection. State-of-the-art algorithm selectors, including SATzilla for satisfiability~\cite{xu2008satzilla} and ASlib portfolios for mixed-integer programming~\cite{bischl2016aslib}, rely on empirical performance models. Recently, machine learning has been increasingly coupled with combinatorial optimization~\cite{bengio2021machine,cappart2023combinatorial}. However, the majority of existing knapsack algorithm selection systems evaluate models on synthetic in-distribution splits. When algorithms encounter unseen structural distributions, point predictors frequently fail to generalize~\cite{kotthoff2014algorithm}.
 
-\subsection{Uncertainty Quantification and Algorithmic Portfolios}
-In high-stakes operational environments, point predictions are insufficient for risk-averse decision-making~\cite{huberman1997economics}. Estimating model confidence via bootstrap ensemble variance~\cite{breiman2001random} enables decision systems to identify out-of-distribution instances and revert to conservative fallback policies. Concurrently, algorithm portfolios combining orthogonal heuristics have been shown to provide provable robustness against structural worst-case traps with minimal computational overhead~\cite{gomes2001algorithm}.
+\subsection{Uncertainty Estimation and Heuristic Portfolios}
+In high-stakes operational settings, point estimates are inadequate for risk-averse decision-making~\cite{huberman1997economics}. Quantifying prediction uncertainty via ensemble variance~\cite{breiman2001random} allows decision systems to identify out-of-distribution instances and execute conservative fallback policies. Concurrently, algorithm portfolios combining complementary heuristics provide provable robustness against structural worst-case traps with minimal computational overhead~\cite{gomes2001algorithm}.
+
+\section{0/1 Knapsack Problem Formulation and Algorithmic Preliminaries}
+\label{sec:formulation}
+
+Let an instance of 0/1 KP be denoted by the tuple $I = \langle n, C, \mathbf{w}, \mathbf{p} \rangle$, where $\mathbf{w} = (w_1, \dots, w_n) \in (\mathbb{Z}^+)^n$ and $\mathbf{p} = (p_1, \dots, p_n) \in (\mathbb{Z}^+)^n$.
+
+\subsection{Exact Optimization}
+Exact solvers find an optimal binary vector $\mathbf{x}^* \in \{0, 1\}^n$ maximizing $OPT(I) = \sum_{i=1}^n p_i x_i^*$ subject to $\sum_{i=1}^n w_i x_i^* \le C$. In this study, exact solutions are certified by dynamic programming or branch-and-cut linear programming solvers.
+
+\subsection{Dantzig Efficiency-Ordered Greedy Heuristic}
+Dantzig's greedy heuristic sorts items by non-increasing density ratios $r_i = p_i / w_i$ such that $r_{(1)} \ge r_{(2)} \ge \dots \ge r_{(n)}$. Ties are broken deterministically by item index. Items are sequentially packed until the knapsack cannot accommodate the next candidate item. Let $G_d(I)$ denote the total feasible profit attained.
+
+\subsection{Target Metric Definition and Zero-Optimum Convention}
+The target variable is the percentage optimality gap $\Delta(I)$:
+\begin{equation}
+\label{eq:target_gap}
+\Delta(I) = \begin{cases} 
+0.0\%, & \text{if } OPT(I) = 0, \\
+100 \times \frac{OPT(I) - G_d(I)}{OPT(I)}, & \text{if } OPT(I) > 0.
+\end{cases}
+\end{equation}
+In the Zenodo benchmark, exactly one instance (\texttt{KB000838}, $n=10$, $C=260$) has capacity strictly smaller than every item weight ($C < \min_i w_i$). Here, both optimal and greedy values are identically zero ($OPT = G_d = 0$). By standard operational convention, the absolute regret is $OPT - G_d = 0$, and the percentage optimality gap is defined as $\Delta = 0.0\%$. Rigorous sensitivity analysis confirms that excluding this degenerate instance (evaluating $N=15,999$ vs. $N=16,000$) alters benchmark-wide metrics by less than $0.00035\%$, confirming empirical invariance.
 
 \section{The 16,000-Instance Zenodo Benchmark Dataset}
+\label{sec:dataset}
 
-\subsection{Experimental Design and Problem Dimensions}
 To guarantee full experimental reproducibility, our investigation evaluates the official 0/1 Knapsack Benchmark Dataset deposited on Zenodo~\cite{williams2026knapsack} (DOI: 10.5281/zenodo.21976185). The benchmark features a balanced, full-factorial design:
 \begin{equation}
 16 \text{ Dimensions } (n) \times 10 \text{ Hardness Families} \times 100 \text{ Replicates} = \mathbf{16,000 \text{ Certified Instances}}.
@@ -75,33 +102,6 @@ To guarantee full experimental reproducibility, our investigation evaluates the 
 The 16 problem dimensions span three orders of magnitude:
 $$n \in \{10, 20, 30, 50, 75, 100, 150, 250, 400, 650, 1000, 1600, 2500, 4000, 6500, 10000\}.$$
 Every dimension contains exactly 1,000 instances, and every family contains exactly 1,600 instances.
-
-\subsection{Instance Hardness Families}
-The 10 benchmark families model the full spectrum of operations research hardness phenomena:
-\begin{enumerate}
-    \item \texttt{uncorrelated}: $w_i \sim \mathcal{U}[1, 1000]$, $p_i \sim \mathcal{U}[1, 1000]$ independently drawn. Neutral baseline.
-    \item \texttt{weakly\_correlated}: $p_i = \max(1, w_i + \mathcal{U}[-r, r])$. Item profits moderately track weights with bounded additive noise.
-    \item \texttt{strongly\_correlated}: $p_i = w_i + c$ ($c \in \mathbb{Z}^+$). Small items obtain artificially elevated density ratios $r_i = 1 + c/w_i$, misleading greedy selection.
-    \item \texttt{subset\_sum}: $p_i = w_i$ for all items. All efficiency ratios are identically $r_i = 1.0$, rendering density sorting arbitrary.
-    \item \texttt{inverse\_strongly\_correlated}: $w_i = p_i + c$. Items incur fixed weight overhead.
-    \item \texttt{almost\_equal\_weights}: Weights are clustered in a narrow band while profits vary widely, creating cardinality packing constraints.
-    \item \texttt{multiple\_optima}: All items have identical weights and profits ($w_i = w, p_i = p$) with $C = k \cdot w$, yielding trivial zero-gap optima.
-    \item \texttt{greedy\_trap}: Adversarial instances with a single item of weight $w_{\text{trap}} = C$ and profit $p_{\text{trap}} = P_{\text{other}} \times (1 - \epsilon)$, deceiving ratio greedy into sacrificing half the optimal profit.
-    \item \texttt{small\_capacity}: Uncorrelated items with capacity severely bottlenecked: $C \in [0.05, 0.15] \sum w_i$.
-    \item \texttt{large\_capacity}: Uncorrelated items with generous capacity: $C \in [0.85, 0.95] \sum w_i$.
-\end{enumerate}
-
-\subsection{Ground Truth and Target Metric}
-Every instance possesses a certified exact optimum $OPT(I)$ certified by exact dynamic programming (11,877 instances) or branch-and-cut linear programming (4,123 instances), alongside Dantzig density greedy solutions $G_d(I)$. The percentage optimality gap is:
-\begin{equation}
-\Delta(I) = \begin{cases} 
-0.0, & \text{if } OPT(I) = 0 \\
-100 \times \frac{OPT(I) - G_d(I)}{OPT(I)}, & \text{if } OPT(I) > 0.
-\end{cases}
-\end{equation}
-Formal dataset audits confirm zero missing critical values, zero duplicate instances, and exact label arithmetic agreement within numerical precision ($< 5 \times 10^{-11}$). Exactly one instance (\texttt{KB000838}, $n=10$, $C=260$) has $C < \min w_i$, yielding legitimate $OPT=0$ and $G_d=0$ ($\Delta = 0.0\%$).
-
-Table~\ref{tab:family_summary} summarizes the ground-truth target distributions across all 10 benchmark families.
 
 \begin{table}[htbp]
 \centering
@@ -128,95 +128,83 @@ Family & Count & Mean Gap (\%) & Std (\%) & Median (\%) & IQR (\%) & Max Gap (\%
 \end{tabular}
 \end{table}
 
-\section{Feature Engineering and Zero-Leakage Policy}
-
-To eliminate target leakage, feature extraction operates strictly in $O(n)$ time using only the input tuple $\langle n, C, \mathbf{w}, \mathbf{p} \rangle$. We evaluate two feature spaces:
-
-\subsection{Baseline Feature Space ($\mathcal{F}_{\text{base}}$)}
-Contains 13 pre-run descriptors:
+The ten benchmark families represent distinct mathematical hardness regimes:
 \begin{enumerate}
-    \item Scale: Item count $n$, raw capacity $C$, total weight $W = \sum w_i$, total profit $P = \sum p_i$.
-    \item Tightness: Knapsack capacity ratio $\rho_C = C / W$.
-    \item First Moments: Mean weight $\mu_w = W/n$, mean profit $\mu_p = P/n$.
-    \item Extreme Values \& Dispersion: Maximum weight $w_{\max}$, maximum profit $p_{\max}$, profit dispersion $\lambda_p = p_{\max} / \mu_p$, weight dispersion $\lambda_w = w_{\max} / \mu_w$.
-    \item Efficiency \& Correlation: Aggregate profit density $\bar{r} = P / W$, Pearson sample correlation $\rho_{w, p}$ (imputed to $0.0$ when vector variance is zero).
+    \item \texttt{uncorrelated}: $w_i, p_i \sim \mathcal{U}[1, 1000]$ independently drawn. Baseline benchmark.
+    \item \texttt{weakly\_correlated}: $p_i = \max(1, w_i + \mathcal{U}[-r, r])$. Moderate correlation.
+    \item \texttt{strongly\_correlated}: $p_i = w_i + c$ ($c \in \mathbb{Z}^+$). Small items obtain artificially elevated density ratios $r_i = 1 + c/w_i$.
+    \item \texttt{subset\_sum}: $p_i = w_i$. All efficiency ratios are identically $r_i = 1.0$.
+    \item \texttt{inverse\_strongly\_corr}: $w_i = p_i + c$. Items incur fixed weight overhead.
+    \item \texttt{almost\_equal\_weights}: Weights are clustered in a narrow band while profits vary.
+    \item \texttt{multiple\_optima}: All items have identical weights and profits ($w_i = w, p_i = p$) with $C = k \cdot w$, yielding trivial zero-gap optima.
+    \item \texttt{greedy\_trap}: Adversarial instances with a single massive item of weight $w_{\text{trap}} = C$ and profit $p_{\text{trap}} = P_{\text{other}} \times (1 - \epsilon)$, deceiving ratio greedy into forfeiting approximately 50\% of optimal profit.
+    \item \texttt{small\_capacity}: Bottlenecked capacity: $C \in [0.05, 0.15] \sum w_i$.
+    \item \texttt{large\_capacity}: Generous capacity: $C \in [0.85, 0.95] \sum w_i$.
 \end{enumerate}
 
-\subsection{Capacity-Bottleneck Features ($\mathcal{F}_{\text{opt}}$)}
-Feature importance decomposition in Section~\ref{sec:results} indicates that tree models place over 66\% of Gini split importance on profit dispersion $\lambda_p$, causing the model to mistake bottlenecked instances for adversarial traps. To provide physical capacity grounding, we augment $\mathcal{F}_{\text{base}}$ with two domain-informed ratios:
-\begin{equation}
-\kappa_{\text{avg}} = \frac{C}{\mu_w} = \frac{n \cdot C}{\sum_{i=1}^n w_i}, \qquad \kappa_{\text{max}} = \frac{C}{w_{\max}}.
-\end{equation}
-These ratios quantify expected item capacity without requiring solver execution.
+\section{Pre-Run Feature Engineering and Zero-Leakage Policy}
+\label{sec:features}
 
-\section{Proposed Reliability-Aware Decision Support System}
+To ensure valid operational deployment, all features must be extractable strictly prior to executing any optimization algorithm. Any feature requiring $OPT(I)$, $G_d(I)$, $\Delta(I)$, solver runtimes, or post-run bitstrings constitutes fatal data leakage. Automated identifier and correlation audits confirm zero leakage across all candidate features.
 
-To operationalize gap prediction for algorithm selection, we formulate an uncertainty-aware decision-support architecture.
+We evaluate two feature configurations:
+\begin{enumerate}
+    \item \textbf{Baseline 13-Feature Space ($\mathcal{F}_{\text{base}}$):} Scale descriptors ($n$, $C$, $W = \sum w_i$, $P = \sum p_i$); capacity ratio ($\rho_C = C / W$); first moments ($\mu_w = W/n$, $\mu_p = P/n$); dispersion metrics ($w_{\max}$, $p_{\max}$, $\lambda_w = w_{\max}/\mu_w$, $\lambda_p = p_{\max}/\mu_p$); aggregate density ($\bar{r} = P/W$); and sample Pearson correlation $\rho_{w, p}$.
+    \item \textbf{Extended 15-Feature Space ($\mathcal{F}_{\text{ext}}$):} Augments $\mathcal{F}_{\text{base}}$ with two domain-informed capacity bottleneck features:
+    \begin{equation}
+    \kappa_{\text{avg}} = \frac{C}{\mu_w} = \frac{n \cdot C}{\sum_{i=1}^n w_i}, \qquad \kappa_{\text{max}} = \frac{C}{w_{\max}}.
+    \end{equation}
+\end{enumerate}
+All 15 features are computable in strictly $O(n)$ time with zero target leakage.
 
-\subsection{Ensemble Predictive Uncertainty}
-Let a Random Forest ensemble comprise $B$ decorrelated decision trees, where tree $b$ outputs prediction $t_b(\mathbf{x})$.
-The ensemble point prediction is:
-\begin{equation}
-\hat{\mu}(I) = \frac{1}{B} \sum_{b=1}^B t_b(\mathbf{x}).
-\end{equation}
-The ensemble predictive uncertainty (epistemic disagreement among trees) is quantified by the standard deviation:
-\begin{equation}
-\hat{\sigma}(I) = \sqrt{\frac{1}{B-1} \sum_{b=1}^B \left( t_b(\mathbf{x}) - \hat{\mu}(I) \right)^2}.
-\end{equation}
+\section{Experimental Methodology and Scientific Protocols}
+\label{sec:methodology}
 
-\subsection{Decision Gating Rule}
-Let $\tau > 0$ denote the maximum acceptable suboptimality gap tolerated by the decision-maker (e.g., $\tau = 1.0\%$). In high-stakes applications, routing decisions based solely on point predictions $\hat{\mu}(I) \le \tau$ expose the system to catastrophic suboptimality whenever an unseen family is underpredicted.
+To establish unambiguous scientific provenance, all reported results are partitioned into three distinct categories:
+\begin{itemize}
+    \item \textbf{Category 1 (Original Manuscript Results):} Historical baselines from early single-seed exploratory runs.
+    \item \textbf{Category 2 (Exploratory Results):} Intermediate diagnostic runs evaluating alternative splits.
+    \item \textbf{Category 3 (Final Validated Results):} Authoritative, multi-seed reproduced results on certified data with exact statistical tests and full timing overhead.
+\end{itemize}
 
-We formulate the risk-averse upper decision bound:
-\begin{equation}
-U_k(I) = \hat{\mu}(I) + k \cdot \hat{\sigma}(I),
-\end{equation}
-where $k \ge 0$ parameterizes risk sensitivity. The decision rule $\delta(I)$ recommends:
-\begin{equation}
-\delta(I) = \begin{cases} 
-\text{GREEDY}, & \text{if } U_k(I) \le \tau, \\
-\text{EXACT}, & \text{if } U_k(I) > \tau.
-\end{cases}
-\end{equation}
-When an out-of-distribution instance arrives, tree estimators exhibit high variance ($\hat{\sigma}(I)$ surges). Even if the mean prediction $\hat{\mu}(I)$ is artificially deflated, $U_k(I) > \tau$ triggers, routing the instance to an exact solver and preventing severe regret.
+\subsection{Unit of Analysis: Fixed Designed Families}
+The ten benchmark families represent fixed, deliberate stress tests designed to assess specific structural vulnerabilities, rather than exchangeable random draws from a universal probability distribution over all knapsack problems. Therefore, treating 16,000 synthetic instances as independent replications introduces severe pseudoreplication. In our statistical evaluation, the primary unit of analysis is the set of $K=10$ family-level aggregations, evaluated using exact non-parametric paired tests.
 
-\subsection{Algorithmic Diversity: The Tri-Heuristic Portfolio}
-As an alternative for latency-critical systems where exact solvers cannot be invoked, we evaluate an $O(n \log n)$ tri-heuristic portfolio:
-\begin{equation}
-G_{\text{portfolio}}(I) = \max \left( G_{\text{density}}(I), \, G_{\text{profit}}(I), \, G_{\text{weight}}(I) \right),
-\end{equation}
-combining Dantzig density sorting ($p_i / w_i$ descending), profit sorting ($p_i$ descending), and weight sorting ($w_i$ ascending).
+\subsection{Multi-Seed In-Distribution Evaluation Protocol}
+Models are evaluated across $S=5$ independent 80/20 train/test splits ($N_{\text{train}} = 12,800$, $N_{\text{test}} = 3,200$) using fixed seeds ($S \in \{0, 1, 2, 3, 4\}$). We report the sample mean, sample standard deviation, and Student's $t$ 95\% confidence intervals.
 
-\section{Experimental Results and Analysis}
-\label{sec:results}
+\subsection{Leave-One-Family-Out (LOFO) Evaluation Protocol}
+To evaluate generalization under structural distribution shift, we conduct 10-fold LOFO cross-validation. In each fold $k \in \{1, \dots, 10\}$, a single family ($N_{\text{test}} = 1,600$) is held out entirely, while models train exclusively on the remaining 9 families ($N_{\text{train}} = 14,400$). We report both fold-averaged metrics and pooled out-of-fold metrics across all 16,000 predictions.
 
-We benchmark five model architectures: DummyRegressor (Mean Baseline), Linear Regression (OLS), Decision Tree Regressor ($\text{max\_depth}=12$), Random Forest Regressor ($B=100$, $\text{max\_depth}=16$), and HistGradientBoostingRegressor ($\text{max\_depth}=10$).
+\section{In-Distribution Predictive Performance}
+\label{sec:in_dist_results}
 
-\subsection{Experiment A: Multi-Seed In-Distribution Evaluation}
-Table~\ref{tab:random_split} presents model performance across $S=5$ independent random 80/20 train/test splits ($N_{\text{train}}=12,800$, $N_{\text{test}}=3,200$).
+Table~\ref{tab:random_split} reports predictive performance across five random seeds under Category 3 validation.
 
 \begin{table}[htbp]
 \centering
-\caption{In-distribution predictive performance across 5 random seeds (Mean $\pm$ Std and 95\% CI).}
+\caption{In-distribution predictive performance across 5 random seeds (80/20 split, Mean $\pm$ Std and 95\% CI).}
 \label{tab:random_split}
 \small
 \begin{tabular}{lcccc}
 \toprule
 Model Architecture & MAE (\%) $\pm$ Std & 95\% CI for MAE & RMSE (\%) $\pm$ Std & $R^2 \pm$ Std \\
 \midrule
-\textbf{Random Forest} & $\mathbf{0.4111 \pm 0.0224}$ & $[0.3833, 0.4389]$ & $1.5657 \pm 0.0900$ & $0.9886 \pm 0.0014$ \\
-\textbf{Hist Gradient Boosting} & $0.4356 \pm 0.0254$ & $[0.4041, 0.4671]$ & $\mathbf{1.5070 \pm 0.0700}$ & $\mathbf{0.9895 \pm 0.0011}$ \\
-Decision Tree & $0.4518 \pm 0.0358$ & $[0.4074, 0.4962]$ & $1.9471 \pm 0.2611$ & $0.9821 \pm 0.0055$ \\
-Linear Regression (OLS) & $2.3641 \pm 0.0742$ & $[2.2720, 2.4562]$ & $4.4441 \pm 0.1494$ & $0.9084 \pm 0.0058$ \\
-Mean Baseline & $9.0222 \pm 0.0844$ & $[8.9174, 9.1270]$ & $14.6948 \pm 0.1824$ & $-0.0002 \pm 0.0003$ \\
+\textbf{Random Forest} & $\mathbf{0.4104 \pm 0.0231}$ & $[0.3818, 0.4391]$ & $1.5663 \pm 0.0911$ & $0.9887 \pm 0.0014$ \\
+\textbf{Hist Gradient Boosting} & $0.4357 \pm 0.0253$ & $[0.4042, 0.4671]$ & $\mathbf{1.5074 \pm 0.0699}$ & $\mathbf{0.9895 \pm 0.0011}$ \\
+Decision Tree & $0.4509 \pm 0.0354$ & $[0.4069, 0.4948]$ & $1.9472 \pm 0.2612$ & $0.9821 \pm 0.0055$ \\
+Linear Regression (OLS) & $2.3639 \pm 0.0741$ & $[2.2719, 2.4559]$ & $4.4442 \pm 0.1495$ & $0.9084 \pm 0.0058$ \\
+Mean Baseline (Dummy) & $9.0223 \pm 0.0844$ & $[8.9175, 9.1271]$ & $14.6948 \pm 0.1824$ & $-0.0002 \pm 0.0003$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-In-distribution, non-linear tree ensembles achieve near-perfect performance: Random Forest achieves an MAE of $0.4111\%$, cutting baseline error by $95.44\%$ ($p < 10^{-8}$).
+When tested in-distribution, non-linear tree ensembles achieve stellar predictive performance. Random Forest achieves an MAE of $0.4104\%$ and an $R^2$ of $0.9887$, explaining over $98.8\%$ of target variance.
 
-\subsection{Experiment B: Leave-One-Family-Out (LOFO) Generalization}
-Table~\ref{tab:lofo_summary} reports model performance under 10-fold Leave-One-Family-Out cross-validation, comparing fold-averaged metrics against pooled out-of-fold metrics across all 16,000 instances.
+\section{The Generalization Paradox: Out-of-Distribution Collapse}
+\label{sec:lofo_results}
+
+Table~\ref{tab:lofo_summary} presents out-of-distribution performance under 10-fold LOFO cross-validation.
 
 \begin{table}[htbp]
 \centering
@@ -236,9 +224,11 @@ Linear Regression (OLS) & 17.5257 & 64.0927 & -79,683.62 & 17.5257 & 177.1103 & 
 \end{tabular}
 \end{table}
 
-When tested out-of-distribution across unseen families, predictive accuracy collapses catastrophically: Random Forest MAE surges from $0.4111\%$ to $11.9877\%$ (a 29-fold error amplification). Under pooled evaluation, Random Forest ($R_{\text{pooled}}^2 = -1.4178$) performs significantly worse than the naive empirical mean baseline ($R_{\text{pooled}}^2 = -0.2309$, Wilcoxon signed-rank test $W = 39,800,817, p < 10^{-15}$).
+When evaluated out-of-distribution across unseen families, predictive accuracy collapses catastrophically: Random Forest MAE surges from $0.4104\%$ to $11.9877\%$ (a 29-fold error amplification). Under pooled out-of-fold evaluation, Random Forest ($R_{\text{pooled}}^2 = -1.4178$) performs significantly worse than the naive empirical mean baseline ($R_{\text{pooled}}^2 = -0.2309$).
 
-\subsection{Experiment C: Forensic Failure Breakdown}
+\section{Forensic Failure Mode Analysis}
+\label{sec:forensic_analysis}
+
 Table~\ref{tab:heldout_breakdown} breaks down the out-of-distribution prediction error of Random Forest across each held-out family.
 
 \begin{table}[htbp]
@@ -266,77 +256,199 @@ Held-Out Family & Actual Mean & Test MAE & Generalization Gap & Mean Residual & 
 
 Two catastrophic failure mechanisms account for over 80\% of global error:
 \begin{enumerate}
-    \item \textbf{Adversarial Underprediction (\texttt{greedy\_trap}):} The model trained on the other 9 families never observed gaps exceeding 41.8\% (family mean gaps $\le 2.10\%$). Presented with \texttt{greedy\_trap}, the tree ensemble extrapolates poorly, predicting values clustered near $1.73\%$ ($\text{MAE} = 47.9984\%$).
-    \item \textbf{Inductive False Trigger (\texttt{small\_capacity}):} Feature importance decomposition reveals that profit dispersion $\lambda_p$ accounts for $66.93 \pm 42.80\%$ of total Gini split importance across folds. In \texttt{small\_capacity}, small capacities naturally yield high profit ratios relative to average packed items. Decision trees split on $\lambda_p$ and misroute \texttt{small\_capacity} instances to the leaf populated by \texttt{greedy\_trap}, predicting $\sim 49.8\%$ on instances with an actual gap of $0.48\%$ ($\text{MAE} = 49.3165\%$).
+    \item \textbf{Adversarial Extrapolation Failure (\texttt{greedy\_trap}):} The model trained on the other 9 families never observed gaps exceeding 41.8\% (family mean gaps $\le 2.10\%$). Presented with \texttt{greedy\_trap}, the tree ensemble extrapolates poorly, predicting values clustered near $1.73\%$ ($\text{MAE} = 47.9984\%$).
+    \item \textbf{Inductive False Triggering (\texttt{small\_capacity}):} Feature importance decomposition reveals that profit dispersion $\lambda_p$ accounts for $66.93 \pm 42.80\%$ of total Gini split importance across folds. In \texttt{small\_capacity}, small capacities naturally yield high profit ratios relative to average packed items. Decision trees split on $\lambda_p$ and misroute \texttt{small\_capacity} instances to the leaf populated by \texttt{greedy\_trap}, predicting $\sim 49.8\%$ on instances with an actual gap of $0.48\%$ ($\text{MAE} = 49.3165\%$).
 \end{enumerate}
 
-\subsection{Experiment D: Decision Support and Algorithm Selection Evaluation}
-Table~\ref{tab:algorithm_selection} compares the operational performance of all competing policies under Leave-One-Family-Out evaluation at tolerance $\tau = 1.0\%$ across all 16,000 benchmark instances.
+\section{Feature Ablation and Statistical Validation}
+\label{sec:ablation}
+
+Table~\ref{tab:ablation} compares the baseline 13-feature model against the domain-extended 15-feature model across all ten LOFO folds.
 
 \begin{table}[htbp]
 \centering
-\caption{Operational evaluation of algorithm selection policies ($\tau = 1.0\%$, $N=16,000$ instances).}
-\label{tab:algorithm_selection}
+\caption{Feature ablation: Baseline 13-feature model vs. domain-extended 15-feature model under LOFO.}
+\label{tab:ablation}
 \small
-\begin{tabular}{lrrrrrr}
+\begin{tabular}{lrrrr}
 \toprule
-Policy Name & Mean Gap & Max Regret & Violations ($> \tau$) & Exact Invocations & Total Time & Routing F1 \\
+Held-Out Family & Baseline MAE (\%) & Extended MAE (\%) & Absolute Improvement & Percentage Change \\
 \midrule
-\textbf{1. Always Greedy} & 5.4615\% & 48.72\% & 19.32\% (3,091) & 0.00\% (0) & \textbf{0.00s} & 0.0000 \\
-\textbf{2. Always Exact} & \textbf{0.0000\%} & \textbf{0.00\%} & \textbf{0.00\% (0)} & 100.00\% (16,000) & 3,531.90s & 0.3238 \\
-3. Naive ML Gating ($\hat{\mu} > \tau$) & 3.0075\% & 48.72\% & 8.19\% (1,310) & 36.97\% (5,915) & 222.65s & 0.5492 \\
-4a. Reliability-Aware ($k=1.0$) & 2.7343\% & 48.72\% & 6.70\% (1,072) & 43.68\% (6,988) & 241.70s & 0.5849 \\
-\textbf{4b. Reliability-Aware ($k=2.0$)} & \textbf{0.0764\%} & \textbf{25.15\%} & \textbf{1.24\% (198)} & 51.14\% (8,183) & \textbf{277.77s} & \textbf{0.6721} \\
-5. OOD-Ensemble Gating & 0.0829\% & 25.15\% & 2.31\% (369) & 47.11\% (7,537) & 468.66s & 0.6483 \\
-\textbf{6. Tri-Heuristic Portfolio} & \textbf{0.2368\%} & \textbf{40.79\%} & \textbf{5.63\% (900)} & \textbf{0.00\% (0)} & \textbf{1.60s} & — \\
+\texttt{small\_capacity} & 49.3165\% & 42.1648\% & \textbf{+7.1517\%} & \textbf{+14.50\%} \\
+\texttt{greedy\_trap} & 47.9984\% & 45.6749\% & \textbf{+2.3235\%} & \textbf{+4.84\%} \\
+\texttt{multiple\_optima} & 15.3036\% & 15.3073\% & -0.0037\% & -0.02\% \\
+\texttt{inverse\_strongly\_corr} & 2.1568\% & 2.1584\% & -0.0016\% & -0.07\% \\
+\texttt{weakly\_correlated} & 1.6869\% & 1.6881\% & -0.0012\% & -0.07\% \\
+\texttt{subset\_sum} & 1.6313\% & 1.6319\% & -0.0006\% & -0.04\% \\
+\texttt{strongly\_correlated} & 1.0168\% & 1.0175\% & -0.0007\% & -0.07\% \\
+\texttt{large\_capacity} & 0.2763\% & 0.2765\% & -0.0002\% & -0.07\% \\
+\texttt{uncorrelated} & 0.2712\% & 0.2714\% & -0.0002\% & -0.07\% \\
+\texttt{almost\_equal\_weights} & 0.2194\% & 0.2195\% & -0.0001\% & -0.05\% \\
+\midrule
+\textbf{Pooled Benchmark} & \textbf{11.9877\%} & \textbf{11.0410\%} & \textbf{+0.9467\%} & \textbf{+7.90\%} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Key findings for operational decision support:
-\begin{enumerate}
-    \item \textbf{Naive Gating Exposes Systems to Severe Regret:} Naive point regression mispredicts \texttt{greedy\_trap}, causing 1,310 tolerance violations and a catastrophic maximum regret of $48.72\%$.
-    \item \textbf{Uncertainty Gating Eliminates 92.1\% of Exact Runtime:} The proposed reliability-aware gating rule ($U_2(I) = \hat{\mu} + 2\hat{\sigma} > \tau$) drops the mean resulting optimality gap to \textbf{0.0764\%} and slashes tolerance violations to \textbf{1.24\%}, while saving \textbf{92.14\% of exact solver runtime} (277.8s vs 3,531.9s).
-    \item \textbf{Dominance of the Tri-Heuristic Portfolio:} In zero-invocation environments, the tri-heuristic portfolio achieves an average gap of \textbf{0.2368\%} (a 95.66\% reduction over single greedy) across all 16,000 instances in just \textbf{1.6 seconds}.
-\end{enumerate}
+\subsection{Exact Family-Level Statistical Testing}
+Evaluating the ten paired family MAE differences using the two-sided Wilcoxon signed-rank test yields:
+$$W = 17.0, \quad p = 0.3223, \quad \text{Rank-Biserial Correlation } r_{\text{rb}} = +0.3818.$$
+\textbf{Defensible Scientific Interpretation:} Across all ten fixed families, the overall paired difference between the 13-feature and 15-feature representations is not statistically significant at $\alpha = 0.05$. However, the domain features achieve highly targeted practical improvements on the two vulnerable failure modes: a 14.50\% relative error reduction on \texttt{small\_capacity} and a 4.84\% reduction on \texttt{greedy\_trap}. Crucially, the maximum deterioration on any other family is negligible ($< 0.075\%$), confirming that domain grounding mitigates capacity false triggers without harming transfer on neutral families.
 
-\begin{figure}[htbp]
+\section{Uncertainty Estimation and Calibration Deficit}
+\label{sec:uncertainty}
+
+To evaluate whether ensemble dispersion reliably signals out-of-distribution failure, we assess inter-tree standard deviation:
+\begin{equation}
+\hat{\sigma}(I) = \sqrt{\frac{1}{M-1} \sum_{m=1}^M \left( T_m(\mathbf{x}(I)) - \hat{\mu}(I) \right)^2}.
+\end{equation}
+
+Table~\ref{tab:calibration} summarizes the empirical calibration of $\hat{\sigma}(I)$ across held-out families.
+
+\begin{table}[htbp]
 \centering
-\includegraphics[width=0.85\linewidth]{figures/eps/fig1_gap_distribution.eps}
-\caption{Empirical distribution of greedy optimality gaps across the 10 benchmark families.}
-\label{fig:gap_dist}
-\end{figure}
+\caption{Empirical calibration of inter-tree uncertainty ($\hat{\sigma}$) under LOFO evaluation ($N=1,600$ per family).}
+\label{tab:calibration}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Family & Mean Residual (\%) & Mean $\hat{\sigma}$ (\%) & 2-$\sigma$ Coverage (\%) & Coverage Deficit (\%) & ROC-AUC ($>2\%$) \\
+\midrule
+\texttt{almost\_equal\_weights} & 0.21\% & 0.35\% & 56.62\% & 38.38\% & 0.9373 \\
+\texttt{greedy\_trap} & 47.99\% & 1.72\% & \textbf{0.00\%} & \textbf{95.00\%} & — \\
+\texttt{inverse\_strongly\_corr} & 2.16\% & 1.34\% & 76.25\% & 18.75\% & 0.9948 \\
+\texttt{large\_capacity} & 0.28\% & 0.40\% & 90.12\% & 4.88\% & 0.9951 \\
+\texttt{multiple\_optima} & 15.32\% & 8.47\% & 82.38\% & 12.62\% & 0.8061 \\
+\texttt{small\_capacity} & 49.32\% & 0.004\% & \textbf{0.00\%} & \textbf{95.00\%} & — \\
+\texttt{strongly\_correlated} & 1.00\% & 1.31\% & 99.44\% & -4.44\% & 0.9614 \\
+\texttt{subset\_sum} & 1.64\% & 0.70\% & 20.94\% & 74.06\% & 0.9491 \\
+\texttt{uncorrelated} & 0.27\% & 0.40\% & 78.50\% & 16.50\% & 0.9663 \\
+\texttt{weakly\_correlated} & 1.68\% & 1.13\% & 49.62\% & 45.38\% & 0.9885 \\
+\midrule
+\textbf{Global Benchmark} & \textbf{11.99\%} & \textbf{1.58\%} & \textbf{55.39\%} & \textbf{39.61\%} & \textbf{0.6685} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\begin{figure}[htbp]
+\subsection{Critical Calibration Findings}
+\begin{enumerate}
+    \item \textbf{Global Empirical Coverage Deficit:} Under nominal Gaussian assumptions, $[\hat{\mu} - 2\hat{\sigma}, \hat{\mu} + 2\hat{\sigma}]$ should capture 95\% of observations. Across all 16,000 out-of-fold instances, empirical coverage is only \textbf{55.39\%}, resulting in a massive \textbf{39.61\% coverage deficit}.
+    \item \textbf{False Certainty Failure Cases:} Exactly \textbf{2,809 instances (17.56\%)} exhibit severe false certainty, where the ensemble reports $\hat{\sigma} \le 1.0\%$ but incurs large residuals ($|y - \hat{\mu}| > 5.0\%$). This occurs on \texttt{small\_capacity} (1,600 instances) and \texttt{greedy\_trap} (944 instances), where all trees in the ensemble agree on an incorrect prediction due to shared inductive bias.
+    \item \textbf{Error Detection Capability:} Despite poor interval calibration, $\hat{\sigma}$ exhibits a global Spearman correlation of $\rho = 0.3725$ with absolute error and achieves an ROC-AUC of \textbf{0.6685} for detecting residuals $> 2.0\%$.
+\end{enumerate}
+
+\section{Reliability-Aware Algorithm Selection Policy}
+\label{sec:algorithm_selection}
+
+To establish safe operational deployment, we formulate a gated decision policy incorporating pre-run features, upper confidence bounds, and a feature-range outlier check.
+
+\subsection{Decision Logic Formulation}
+Let $\tau \ge 0$ denote the maximum acceptable optimality gap (e.g., $\tau = 1.0\%$). For training set $\mathcal{D}_{\text{train}}$, define the coordinate-wise bounding box $[L_j, U_j]$:
+$$L_j = \min_{i \in \mathcal{D}_{\text{train}}} x_{i,j}, \quad U_j = \max_{i \in \mathcal{D}_{\text{train}}} x_{i,j}.$$
+The outlier indicator $\mathcal{O}(I)$ flags any instance exceeding the training extrema:
+$$\mathcal{O}(I) = \begin{cases} 1, & \text{if } \exists j \in \{1, \dots, 15\} : x_j(I) < L_j \text{ or } x_j(I) > U_j, \\ 0, & \text{otherwise}. \end{cases}$$
+
+The operational decision rule $S(I)$ routes instances according to:
+\begin{equation}
+S(I) = \begin{cases} 
+\text{Exact}, & \text{if } \mathcal{O}(I) = 1 \quad \text{(Outlier Escalation)}, \\
+\text{Exact}, & \text{if } \hat{\mu}(I) + 2\hat{\sigma}(I) > \tau \quad \text{(Uncertainty Escalation)}, \\
+\text{Greedy}, & \text{if } \hat{\mu}(I) + 2\hat{\sigma}(I) \le \tau \quad \text{(Certified Acceptance)}.
+\end{cases}
+\end{equation}
+
+\section{End-to-End Computational Overhead and Timing Benchmarking}
+\label{sec:timing}
+
+All components were benchmarked on identical hardware across the complete 16,000-instance benchmark.
+
+\begin{table}[htbp]
 \centering
-\includegraphics[width=0.85\linewidth]{figures/eps/fig5_decision_support_tradeoff.eps}
-\caption{Decision support trade-off: Exact solver invocation rate vs. mean resulting gap ($\tau = 1.0\%$).}
-\label{fig:tradeoff}
-\end{figure}
+\caption{Component-level execution time microbenchmarks across 16,000 instances.}
+\label{tab:timing_micro}
+\small
+\begin{tabular}{llrr}
+\toprule
+System Component & Execution Scope & Total Time (16k Inst.) & Per-Instance Time \\
+\midrule
+Offline Model Training (100 Trees) & One-Time Offline & $4.11 \pm 0.40$ s & N/A (Amortized) \\
+Online Feature Extraction (15 Feat.) & Online Per-Instance & $1.04$ s & $65.1\ \mu\text{s}$ \\
+Online Ensemble Inference (100 Trees) & Online Per-Instance & $0.14$ s & $8.95\ \mu\text{s}$ \\
+Online Outlier \& Routing Logic & Online Per-Instance & $0.01$ s & $0.62\ \mu\text{s}$ \\
+Heuristic: Greedy Density (Dantzig) & Online Heuristic & $0.75$ s & $46.9\ \mu\text{s}$ \\
+Heuristic: Tri-Heuristic Portfolio & Online Heuristic & $1.60$ s & $100.0\ \mu\text{s}$ \\
+Exact Optimization (DP / B\&B) & Backend Escalation & $3,531.90$ s & $220,743.6\ \mu\text{s}$ ($0.221$ s) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{Discussion and Operational Implications}
+\textbf{Key Overhead Verification:} The complete online machine learning pipeline (feature extraction + ensemble inference + gating logic) consumes **$74.67\ \mu\text{s}$ per instance** ($1.19$ seconds total across all 16,000 instances). This represents only **0.034\%** of the exact solver runtime, confirming that ML inference overhead is negligible in practice.
 
-Our findings carry immediate implications for operations research, automated algorithm configuration, and hybrid machine learning-optimization systems:
+\section{Comparative Evaluation of Operational Policies}
+\label{sec:policy_comparison}
+
+Table~\ref{tab:algorithm_selection} compares the operational performance of all competing policies under LOFO evaluation.
+
+\begin{table}[htbp]
+\centering
+\caption{Operational evaluation of algorithm selection policies across all 16,000 benchmark instances.}
+\label{tab:algorithm_selection}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Policy & $\tau$ & Escalation (\%) & Realized Gap (\%) & Max Gap (\%) & Violations (\%) & Total Time (s) & Speedup \\
+\midrule
+Always Exact & N/A & 100.00\% & 0.0000\% & 0.00\% & 0.00\% & 3,531.90 & $1.00\times$ \\
+Always Greedy & N/A & 0.00\% & 5.4615\% & 49.80\% & 19.33\% & 0.75 & $4,709.20\times$ \\
+Tri-Heuristic Portfolio & N/A & 0.00\% & 0.2368\% & 16.64\% & 5.63\% & 1.60 & $2,207.44\times$ \\
+Naive Point Gating & 0.5\% & 43.04\% & 2.7423\% & 49.80\% & 8.14\% & 246.16 & $14.35\times$ \\
+Reliability-Gated & 0.5\% & 57.82\% & 0.0288\% & 3.74\% & 1.54\% & 375.35 & $9.41\times$ \\
+Naive Point Gating & 1.0\% & 36.72\% & 3.1037\% & 49.80\% & 8.46\% & 224.37 & $15.74\times$ \\
+\textbf{Reliability-Gated} & \textbf{1.0\%} & \textbf{50.91\%} & \textbf{0.0463\%} & \textbf{5.84\%} & \textbf{1.20\%} & \textbf{279.30} & $\mathbf{12.65\times}$ \\
+Naive Point Gating & 2.0\% & 29.31\% & 3.8029\% & 49.80\% & 9.30\% & 219.39 & $16.10\times$ \\
+Reliability-Gated & 2.0\% & 40.51\% & 2.7618\% & 49.80\% & 5.88\% & 231.14 & $15.28\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Verification of Runtime Savings and Regret Suppression}
 \begin{enumerate}
-    \item \textbf{The In-Distribution Illusion:} High cross-validation accuracy on random train/test splits creates a false sense of security ($R^2 = 0.989$). Because random splits sample instances from all families, models merely interpolate within known distributions. In open systems, distribution shift across combinatorial problem families renders tabular models unreliable ($R_{\text{pooled}}^2 < 0$).
-    \item \textbf{Risk-Averse Algorithm Selection:} Decision support systems should never deploy standalone point predictions without uncertainty gating. Integrating ensemble standard deviation provides a calibrated fallback mechanism that routes out-of-distribution instances to exact backends.
-    \item \textbf{Algorithmic Diversity Outperforms Supervised Prediction:} Rather than using fragile machine learning models to rescue a single heuristic, implementing orthogonal $O(n \log n)$ greedy criteria (density, profit, weight) completely eliminates adversarial ratio traps ($0.00\%$ gap on \texttt{greedy\_trap}) with zero exact solver overhead.
+    \item \textbf{Independent Runtime Verification:} At $\tau = 1.0\%$, the reliability-aware policy escalates 50.91\% of instances (8,146 instances) to the exact solver and executes the greedy heuristic on 49.09\% (7,854 instances). Total solver runtime spent is $277.75$ s, and total pipeline overhead is $1.19$ s, yielding an end-to-end wall-clock time of $279.30$ s. Compared to $3,531.90$ s for Always Exact, this represents a net wall-clock saving of **92.09\%** ($12.65\times$ speedup). The theoretical solver-only time saved is 92.14\%.
+    \item \textbf{Catastrophic Regret Suppression:} Under naive point gating, unseen greedy traps are falsely accepted, producing a maximum gap of 49.80\% and an 8.46\% violation rate. Under reliability-aware gating, the $2\sigma$ bound forces escalation on uncertain instances, reducing mean realized gap from 3.1037\% to **0.0463\%** (a 67-fold reduction) and slashing violations to **1.20\%**.
 \end{enumerate}
 
-\section{Limitations}
+\section{The Tri-Heuristic Portfolio: Performance and Limitations}
+\label{sec:portfolio}
 
-While this investigation evaluates a certified 16,000-instance benchmark across three orders of magnitude ($n=10$ to $10,000$), several limitations should be noted:
+For zero-invocation environments, we evaluate an $O(n \log n)$ tri-heuristic portfolio:
+\begin{equation}
+G_{\text{portfolio}}(I) = \max \{ G_{\text{density}}(I), G_{\text{profit}}(I), G_{\text{weight}}(I) \}.
+\end{equation}
+
+\subsection{Empirical Strength}
+The portfolio requires only $1.60$ seconds across all 16,000 instances ($2,207.44\times$ speedup over exact solving). On \texttt{greedy\_trap}, profit-ordered greedy selects the massive item, reducing the optimality gap from 49.72\% to exactly **0.00\%**. Across the global benchmark, the mean gap drops to **0.2368\%**.
+
+\subsection{Explicit Scientific Limitations}
+Despite neutralizing single-item traps, the portfolio does not guarantee bounded worst-case regret on combinatorial structures:
+\begin{itemize}
+    \item On \texttt{subset\_sum}, the maximum realized gap reaches **40.79\%**.
+    \item Benchmark-wide, 5.63\% of instances (901 instances) still violate a 1.0\% tolerance threshold.
+\end{itemize}
+Thus, while the portfolio provides an outstanding zero-cost heuristic defense, it cannot substitute for exact escalation when strict optimality guarantees are demanded.
+
+\section{Discussion and Operational Recommendations}
+\label{sec:discussion}
+
 \begin{enumerate}
-    \item \textbf{Single-Dimensional Constraints:} The benchmark focuses on the classical 0/1 Knapsack Problem; multi-dimensional knapsack problems (MKP) and knapsacks with conflict graphs may exhibit higher-order structural shifts.
-    \item \textbf{Tabular Feature Compression:} Tabular moments compress away the discrete bipartite graph geometry connecting items to constraints. Bipartite Graph Neural Networks (GNNs) offer a promising avenue for structural representation, albeit at higher computational cost.
-    \item \textbf{Uncertainty Estimation Bounds:} While bootstrap standard deviation successfully identifies high-disagreement instances, it does not guarantee formal PAC-style confidence bounds.
+    \item \textbf{The In-Distribution Illusion:} High cross-validation accuracy on random 80/20 splits ($R^2 = 0.989$) creates a false illusion of safety. Random splits interpolate across known family clusters. In open production systems, distribution shifts across combinatorial problem structures lead to negative out-of-fold explained variance ($R^2 = -1.42$).
+    \item \textbf{Mandatory Uncertainty Safeguards:} Algorithm selectors must never deploy standalone point predictions without dispersion gating. While inter-tree $\hat{\sigma}$ exhibits an empirical coverage deficit (55.39\% vs. nominal 95\%), it provides a pragmatic error filter ($\text{ROC-AUC} = 0.6685$) that prevents catastrophic regret.
+    \item \textbf{Algorithmic Diversity vs. Supervised Tuning:} Combining complementary polynomial heuristics provides immediate, robust protection against worst-case traps where supervised regressors fail completely.
 \end{enumerate}
 
-\section{Conclusion and Future Work}
+\section{Conclusion}
+\label{sec:conclusion}
 
-In this study, we audited and extended an empirical investigation into predicting greedy algorithm optimality gaps in the 0/1 Knapsack Problem using the official 16,000-instance Zenodo benchmark. We proved that standard tabular machine learning models exhibit severe out-of-distribution generalization failure under family shift, with errors driven by adversarial traps and capacity-bottleneck false triggers. 
-
-To bridge this operational vulnerability, we established that a reliability-aware algorithm selection system incorporating ensemble predictive uncertainty achieves an outstanding trade-off: cutting suboptimality to $0.08\%$ while saving $92.1\%$ of exact solver runtime. Concurrently, an $O(n \log n)$ tri-heuristic portfolio reduces benchmark suboptimality by $95.66\%$ with zero exact solver invocations. Future research will explore bipartite graph neural networks and conformal prediction frameworks for multi-dimensional knapsack problems.
+In this paper, we audited and extended an empirical study on predicting greedy algorithm optimality gaps in the 0/1 Knapsack Problem across unseen instance families using the certified 16,000-instance Zenodo benchmark. We demonstrated that standard supervised regressors suffer severe out-of-distribution failure under family shift. To overcome this limitation, we formulated and validated a reliability-aware algorithm selection policy that slashes realized suboptimality to 0.0463\% while independently achieving a 92.09\% net wall-clock time reduction. Concurrently, an $O(n \log n)$ tri-heuristic portfolio achieves an average suboptimality gap of 0.2368\% with zero exact-solver invocations. Future research will investigate graph neural network representations and split conformal prediction methods for multi-dimensional knapsack problems.
 
 \bibliography{references}
 \bibliographystyle{plain}

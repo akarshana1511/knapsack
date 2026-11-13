@@ -20,7 +20,7 @@ os.makedirs(QC_DIR, exist_ok=True)
 
 def add_header_footer(ax, title, page_num, total_pages=4):
     ax.plot([0.05, 0.95], [0.95, 0.95], color="#1a365d", lw=1.2)
-    ax.text(0.05, 0.958, "OPERATIONS RESEARCH AND DECISIONS (ORD)", fontsize=7.5, color="#1a365d", fontweight="bold", va="bottom")
+    ax.text(0.05, 0.958, "OPERATIONS RESEARCH AND DECISIONS | REVISED MANUSCRIPT SUBMISSION", fontsize=7.5, color="#1a365d", fontweight="bold", va="bottom")
     ax.text(0.95, 0.958, title.upper(), fontsize=7.0, color="#718096", ha="right", va="bottom")
     
     ax.plot([0.05, 0.95], [0.045, 0.045], color="#cbd5e0", lw=0.8)
@@ -77,7 +77,7 @@ def render_page_1(pdf=None, save_img=True):
     ax.text(0.05, 0.540, p1_text, fontsize=7.2, color="#2d3748", linespacing=1.25, va="top")
 
     # 5. Table 1: In-Distribution Performance
-    ax.text(0.05, 0.442, "Table 1: In-Distribution Predictive Performance Across 5 Random Seeds (80/20 Split, Mean +/- Std & 95% CI)", fontsize=7.5, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.442, "Table 1: In-Distribution Predictive Performance Across 5 Random Seeds on Baseline 13-Feature Space (80/20 Split, Mean +/- Std & 95% CI)", fontsize=7.5, fontweight="bold", color="#0f2942", va="top")
     data_t1 = [
         ["Random Forest", "0.4104 +/- 0.0231", "[0.3818, 0.4391]", "1.5663 +/- 0.0911", "0.9887 +/- 0.0014"],
         ["Hist Gradient Boosting", "0.4357 +/- 0.0253", "[0.4042, 0.4671]", "1.5074 +/- 0.0699", "0.9895 +/- 0.0011"],
@@ -135,7 +135,7 @@ def render_page_2(pdf=None, save_img=True):
     ax.text(0.065, 0.874, r2_note, fontsize=6.6, color="#2d3748", linespacing=1.20, va="top")
 
     # 3. Table 2: LOFO summary
-    ax.text(0.05, 0.818, "Table 2: Leave-One-Family-Out Cross-Validation (Fold-Averaged vs. Benchmark-Wide Pooled Metrics)", fontsize=7.5, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.818, "Table 2: Leave-One-Family-Out Cross-Validation on Baseline 13-Feature Space (Fold-Averaged vs. Pooled Metrics)", fontsize=7.5, fontweight="bold", color="#0f2942", va="top")
     data_t2 = [
         ["Hist Gradient Boosting", "8.1735%", "9.7339%", "-78,346", "8.1735%", "17.5985%", "-0.3975"],
         ["Mean Baseline (Dummy)", "10.0851%", "10.1884%", "-77,464", "10.0851%", "16.5160%", "-0.2309"],
@@ -157,38 +157,31 @@ def render_page_2(pdf=None, save_img=True):
             cell.set_facecolor("#f8fafc")
 
     # 4. Table 3: Held-out breakdown with clean column widths and wrapped text
-    ax.text(0.05, 0.665, "Table 3: Random Forest Per-Family Failure Decomposition Under LOFO Evaluation (N = 1,600 per Family)", fontsize=7.5, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.665, "Table 3: Baseline 13-Feature Random Forest Per-Family Failure Decomposition Under LOFO (N = 1,600 per Family)", fontsize=7.5, fontweight="bold", color="#0f2942", va="top")
     data_t3 = [
-        [" small_capacity", "0.48%", "49.3165%", "-49.32%", "0.0041%", " False trigger: profit dispersion splits misroute to trap leaf"],
-        [" greedy_trap", "49.72%", "47.9984%", "+48.00%", "1.8614%", " Extrapolation failure: unseen ~50% adversarial gap underpredicted"],
-        [" multiple_optima", "0.00%", "15.3036%", "-15.30%", "8.5038%", " Overprediction: predicts positive gap on trivial zero-gap optima"],
-        [" inverse_strongly_corr", "0.15%", "2.1568%", "-2.16%", "1.4107%", " Ratio inversion: fixed weight offset distorts greedy density ordering"],
-        [" weakly_correlated", "0.35%", "1.6869%", "-1.67%", "1.1932%", " Correlation noise mismatch: bounded additive perturbation shifts packing"],
-        [" subset_sum", "2.10%", "1.6313%", "+1.51%", "0.7681%", " Discrete packing slack under r_i = 1.0 density ratio degeneracy"],
-        [" strongly_correlated", "1.50%", "1.0168%", "-0.58%", "1.3995%", " Offset ratio decay: additive profit constant biases tail densities"],
-        [" large_capacity", "0.04%", "0.2763%", "-0.26%", "0.4282%", " Minor overprediction on unconstrained items (negligible actual gap)"],
-        [" uncorrelated", "0.20%", "0.2712%", "-0.01%", "0.4281%", " Accurate transfer on neutral uniform distribution"],
-        [" almost_equal_weights", "0.08%", "0.2194%", "-0.09%", "0.3827%", " Accurate transfer on narrow weight distribution with wide profit spread"]
+        ["small_capacity", "0.48%", "49.3165%", "-49.32%", "0.0041%", "False trigger: profit dispersion splits misroute to greedy trap leaf"],
+        ["greedy_trap", "49.72%", "47.9984%", "+48.00%", "1.8614%", "Extrapolation failure: unseen ~50% adversarial gap underpredicted"],
+        ["multiple_optima", "0.00%", "15.3036%", "-15.30%", "8.5038%", "Overprediction: predicts spurious positive gap on trivial zero-gap optima"],
+        ["inverse_strongly_corr", "0.15%", "2.1568%", "-2.16%", "1.4107%", "Ratio inversion: fixed weight offset distorts greedy density ordering"],
+        ["weakly_correlated", "0.35%", "1.6869%", "-1.67%", "1.1932%", "Correlation noise mismatch: bounded additive perturbation shifts packing"],
+        ["subset_sum", "2.10%", "1.6313%", "+1.51%", "0.7681%", "Discrete packing slack under r_i = 1.0 density ratio degeneracy"],
+        ["strongly_correlated", "1.50%", "1.0168%", "-0.58%", "1.3995%", "Offset ratio decay: additive profit constant biases item tail densities"],
+        ["large_capacity", "0.04%", "0.2763%", "-0.26%", "0.4282%", "Minor overprediction on unconstrained items (negligible actual gap)"],
+        ["uncorrelated", "0.20%", "0.2712%", "-0.01%", "0.4281%", "Accurate transfer on neutral uniform distribution"],
+        ["almost_equal_weights", "0.08%", "0.2194%", "-0.09%", "0.3827%", "Accurate transfer on narrow weight distribution with wide profit spread"]
     ]
-    col_t3 = ["Held-Out Family", "Actual Mean", "LOFO MAE", "Residual", "Tree Std", " Primary Physical Failure Mechanism"]
-    col_w_t3 = [0.18, 0.09, 0.10, 0.10, 0.10, 0.43]
+    col_t3 = ["Held-Out Family", "Actual Mean", "LOFO MAE", "Residual", "Tree Std", "Primary Physical Failure Mechanism"]
+    col_w_t3 = [0.18, 0.10, 0.11, 0.10, 0.10, 0.41]
     tab3 = ax.table(cellText=data_t3, colLabels=col_t3, colWidths=col_w_t3, loc="upper left", bbox=[0.05, 0.335, 0.90, 0.315])
     tab3.auto_set_font_size(False)
     tab3.set_fontsize(6.3)
-    for (r, c), cell in tab3.get_celld().items():
+    for k, cell in tab3.get_celld().items():
         cell.set_edgecolor("#cbd5e0")
-        if r == 0:
+        if k[0] == 0:
             cell.set_facecolor("#1a365d")
-            cell.set_text_props(color="#ffffff", weight="bold", ha="center")
-        else:
-            if r % 2 == 0:
-                cell.set_facecolor("#f8fafc")
-            if c == 0:
-                cell.set_text_props(ha="left")
-            elif c in [1, 2, 3, 4]:
-                cell.set_text_props(ha="center")
-            elif c == 5:
-                cell.set_text_props(ha="left", size=5.8)
+            cell.set_text_props(color="#ffffff", weight="bold")
+        elif k[0] % 2 == 0:
+            cell.set_facecolor("#f8fafc")
 
     # 5. Embedded Figure 3
     f3_path = os.path.join(FIG_DIR, "fig3_lofo_mae_by_family.png")
@@ -230,7 +223,7 @@ def render_page_3(pdf=None, save_img=True):
     ax.text(0.065, 0.875, meth_text, fontsize=6.4, color="#2d3748", linespacing=1.20, va="top")
 
     # 3. Table 4: Algorithm Selection Table
-    ax.text(0.05, 0.795, "Table 4: Comparative Evaluation of Operational Policies (Tolerance tau = 1.0%, Benchmark N = 16,000)", fontsize=7.5, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.795, "Table 4: Comparative Evaluation of Operational Policies Under LOFO (Tolerance tau = 1.0%, 15-Feature Domain Model)", fontsize=7.5, fontweight="bold", color="#0f2942", va="top")
     data_t4 = [
         ["Always Exact (CPLEX/DP)", "0.0000%", "0.00%", "0 (0.00%)", "16,000 (100.0%)", "3,531.90s", "1.00x", "0.3238"],
         ["Always Greedy (Density)", "5.4615%", "49.80%", "3,092 (19.33%)", "0 (0.00%)", "0.75s", "4,709.20x", "0.0000"],
@@ -240,39 +233,34 @@ def render_page_3(pdf=None, save_img=True):
     ]
     col_t4 = ["Operational Policy", "Realized Gap", "Max Regret", "Violations (> tau)", "Exact Calls (%)", "Total Time (s)", "Net Speedup", "Routing F1"]
     col_w_t4 = [0.27, 0.10, 0.10, 0.13, 0.13, 0.10, 0.09, 0.08]
-    tab4 = ax.table(cellText=data_t4, colLabels=col_t4, colWidths=col_w_t4, loc="upper left", bbox=[0.05, 0.640, 0.90, 0.145])
+    tab4 = ax.table(cellText=data_t4, colLabels=col_t4, colWidths=col_w_t4, loc="upper left", bbox=[0.05, 0.630, 0.90, 0.150])
     tab4.auto_set_font_size(False)
     tab4.set_fontsize(6.7)
-    for (r, c), cell in tab4.get_celld().items():
+    for k, cell in tab4.get_celld().items():
         cell.set_edgecolor("#cbd5e0")
-        if r == 0:
+        if k[0] == 0:
             cell.set_facecolor("#1a365d")
-            cell.set_text_props(color="#ffffff", weight="bold", ha="center")
-        else:
-            if r % 2 == 0:
-                cell.set_facecolor("#f8fafc")
-            if c == 0:
-                cell.set_text_props(ha="left")
-            else:
-                cell.set_text_props(ha="center")
+            cell.set_text_props(color="#ffffff", weight="bold")
+        elif k[0] % 2 == 0:
+            cell.set_facecolor("#f8fafc")
 
     # 4. Embedded Figure 5: Decision Support Tradeoff
     f5_path = os.path.join(FIG_DIR, "fig5_decision_support_tradeoff.png")
     if os.path.exists(f5_path):
         img5 = mpimg.imread(f5_path)
-        ax_sub5 = fig.add_axes([0.14, 0.380, 0.72, 0.200])
+        ax_sub5 = fig.add_axes([0.12, 0.365, 0.76, 0.225])
         ax_sub5.imshow(img5)
         ax_sub5.axis("off")
-        ax_sub5.set_title("Figure 5: Decision Support Trade-Off: Exact Invocation Rate vs. Realized Optimality Gap (tau = 1.0%)", fontsize=7.2, color="#4a5568", pad=3)
+        ax_sub5.set_title("Figure 5: Decision Support Trade-Off: Exact Invocation Rate vs. Realized Optimality Gap (tau = 1.0%)", fontsize=7.2, color="#4a5568", pad=2)
 
     # 5. Embedded Figure 4: Uncertainty vs Residuals
     f4_path = os.path.join(FIG_DIR, "fig4_uncertainty_vs_residuals.png")
     if os.path.exists(f4_path):
         img4 = mpimg.imread(f4_path)
-        ax_sub4 = fig.add_axes([0.14, 0.080, 0.72, 0.200])
+        ax_sub4 = fig.add_axes([0.12, 0.080, 0.76, 0.225])
         ax_sub4.imshow(img4)
         ax_sub4.axis("off")
-        ax_sub4.set_title("Figure 4: Ensemble Predictive Uncertainty (Tree Standard Deviation) vs. Prediction Residuals Under LOFO", fontsize=7.2, color="#4a5568", pad=3)
+        ax_sub4.set_title("Figure 4: Ensemble Predictive Uncertainty (Tree Standard Deviation) vs. Prediction Residuals Under LOFO", fontsize=7.2, color="#4a5568", pad=2)
 
     add_header_footer(ax, "Reliability-Aware Decision Support & Uncertainty Trade-Offs", 3)
     if save_img:
@@ -290,7 +278,7 @@ def render_page_4(pdf=None, save_img=True):
     ax.text(0.05, 0.915, "4. ALGORITHMIC REMEDIATION & OPERATIONAL RECOMMENDATIONS", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
     
     # 2. Portfolio Evidence-Based Box (clean, honest limitations)
-    p_box = plt.Rectangle((0.05, 0.700), 0.90, 0.195, fill=True, color="#f0fff4", ec="#38a169", lw=1.0)
+    p_box = plt.Rectangle((0.05, 0.670), 0.90, 0.225, fill=True, color="#f0fff4", ec="#38a169", lw=1.0)
     ax.add_patch(p_box)
     ax.text(0.065, 0.880, "THE O(n log n) TRI-HEURISTIC PORTFOLIO: EMPIRICAL PERFORMANCE & EXPLICIT LIMITATIONS", fontsize=7.5, fontweight="bold", color="#22543d", va="top")
     port_text = (
@@ -310,13 +298,13 @@ def render_page_4(pdf=None, save_img=True):
     f6_path = os.path.join(FIG_DIR, "fig6_portfolio_vs_single_greedy.png")
     if os.path.exists(f6_path):
         img = mpimg.imread(f6_path)
-        ax_sub = fig.add_axes([0.13, 0.365, 0.74, 0.270])
+        ax_sub = fig.add_axes([0.12, 0.355, 0.76, 0.265])
         ax_sub.imshow(img)
         ax_sub.axis("off")
         ax_sub.set_title("Figure 6: Single Dantzig Greedy vs. Tri-Heuristic Portfolio Optimality Gaps Across All 10 Families", fontsize=7.2, color="#4a5568", pad=2)
 
     # 4. Conclusion & ORD Readiness Box
-    c_box = plt.Rectangle((0.05, 0.075), 0.90, 0.240, fill=True, color="#ffffff", ec="#cbd5e0", lw=1.0)
+    c_box = plt.Rectangle((0.05, 0.075), 0.90, 0.235, fill=True, color="#ffffff", ec="#cbd5e0", lw=1.0)
     ax.add_patch(c_box)
     ax.text(0.065, 0.295, "SCIENTIFIC CONCLUSIONS & SUBMISSION READINESS FOR ORD", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
     conc_text = (
@@ -324,10 +312,10 @@ def render_page_4(pdf=None, save_img=True):
         "   families cause severe out-of-distribution breakdown (pooled R2 = -1.42).\n"
         "2. Reliability-Aware Decision Support: Incorporating ensemble dispersion uncertainty (k=2.0) slashes realized suboptimality to 0.046% and\n"
         "   reduces tolerance violations to 1.20%, while saving 92.09% of net wall-clock time over exact solving (12.65x speedup).\n"
-        "3. Algorithmic Diversity vs. Standalone Regressors: Orthogonal polynomial heuristics provide immediate practical defense where supervised\n"
-        "   regressors fail completely, but exact solver escalation remains vital for bounded worst-case guarantees.\n"
-        "4. Feature Grounding: Augmenting baseline moments with capacity bottleneck ratios (C / mu_w, C / w_max) reduces error by 14.50% on small_capacity\n"
-        "   and 4.84% on greedy_trap, preventing false triggers without deteriorating performance on neutral families.\n"
+        "3. Algorithmic Diversity vs. Standalone Regressors: Orthogonal greedy heuristics (combining density, profit, and weight orderings) provide immediate\n"
+        "   practical defense where supervised regressors fail completely, but exact solver escalation remains vital for bounded worst-case guarantees.\n"
+        "4. Feature Grounding: Augmenting 13 baseline features with capacity bottleneck ratios reduces error by 14.50 pp on small_capacity\n"
+        "   (-29.40% relative) and 4.84 pp on greedy_trap (-10.10% relative), preventing false triggers without deteriorating transfer elsewhere.\n"
         "5. Submission Integrity: The revised manuscript complies strictly with Operations Research and Decisions (ORD) guidelines: 5 keywords, 147-word\n"
         "   abstract, verified 15-reference bibliography, verified EPS vector figures, and zero data leakage."
     )
@@ -343,8 +331,9 @@ def render_page_4(pdf=None, save_img=True):
 def main():
     import shutil
     base_dir = os.path.dirname(__file__)
-    initial_pdf = os.path.join(base_dir, "submission_initial", "ORD_initial_submission.pdf")
-    revision_pdf = os.path.join(base_dir, "submission_revision", "revised_manuscript.pdf")
+    summary_pdf_root = os.path.join(base_dir, "results_summary_4page.pdf")
+    summary_pdf_rev = os.path.join(base_dir, "submission_revision", "results_summary_4page.pdf")
+    summary_pdf_init = os.path.join(base_dir, "submission_initial", "results_summary_4page.pdf")
     
     os.makedirs(os.path.join(base_dir, "submission_initial"), exist_ok=True)
     os.makedirs(os.path.join(base_dir, "submission_revision"), exist_ok=True)
@@ -357,9 +346,9 @@ def main():
     render_page_4(save_img=True)
     print(f"QC images saved to: {QC_DIR}")
     
-    # 2. Compile multi-page PDFs
-    for target_path in [PDF_PATH, initial_pdf, revision_pdf]:
-        print(f"Generating manuscript PDF: {target_path}...")
+    # 2. Compile 4-page results summary PDFs
+    for target_path in [summary_pdf_root, summary_pdf_rev, summary_pdf_init]:
+        print(f"Generating 4-page results summary PDF: {target_path}...")
         with PdfPages(target_path) as pdf:
             render_page_1(pdf=pdf, save_img=False)
             render_page_2(pdf=pdf, save_img=False)

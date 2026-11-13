@@ -18,7 +18,7 @@
 | **A.3** | **Regime Sensitivity Invariance:** Sensitivity analysis comparing Regime A ($N=16,000$) and Regime B ($N=15,999$) evaluated. | **PASSED** | Discrepancy $< 0.00035\%$ across all metrics; confirmed invariant (`zero_opt_sensitivity.csv`). |
 | **A.4** | **Avoidance of Pseudoreplication:** Avoid treating all 16,000 synthetic instances as independent replications. | **PASSED** | Section 6.1 explicitly identifies the $K=10$ fixed designed families as the primary unit of statistical analysis. |
 | **A.5** | **Exact Family-Level Non-Parametric Tests:** Paired comparisons evaluated using exact non-parametric tests rather than large-$N$ asymptotic tests. | **PASSED** | Exact two-sided Wilcoxon signed-rank test reported: $W=17.0, p=0.3223$, rank-biserial $r_{\text{rb}}=+0.3818$ (`family_level_paired_tests.csv`). |
-| **A.6** | **Honest Ablation Reporting:** Scientific acknowledgment that overall 10-family ablation difference is not statistically significant at $\alpha=0.05$. | **PASSED** | Section 10 explicitly reports $p=0.3223$, highlighting that gains are localized to `small_capacity` (+14.50%) and `greedy_trap` (+4.84%) without general degradation. |
+| **A.6** | **Honest Ablation Reporting:** Scientific acknowledgment that overall 10-family ablation difference is not statistically significant at $\alpha=0.05$. | **PASSED** | Section 10 explicitly reports $p=0.3223$, highlighting that gains are localized to `small_capacity` (+14.50 pp absolute, -29.40% relative) and `greedy_trap` (+4.84 pp absolute, -10.10% relative) without general degradation. |
 
 ---
 

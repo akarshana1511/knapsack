@@ -39,26 +39,26 @@
 ## Table 3: 13-Feature Baseline vs. 15-Feature Combined Ablation (Per-Family LOFO)
 *Protocol: Head-to-head per-family comparison of Random Forest on Baseline ($\mathcal{F}_{\text{base}}$) vs Combined ($\mathcal{F}_{\text{opt}} = \mathcal{F}_{\text{base}} \cup \{\kappa_{\text{avg}}, \kappa_{\max}\}$).*
 
-| Held-Out Family ($k$) | Baseline 13-Feat MAE (%) | Combined 15-Feat MAE (%) | Paired Diff $d_k$ (%) | Baseline RMSE (%) | Combined RMSE (%) | Trade-Off Assessment |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| `small_capacity` | 49.3169% | 34.8154% | **+14.5015%** | 49.3500% | 35.2122% | Massive Targeted Resolution |
-| `greedy_trap` | 47.9918% | 43.1477% | **+4.8441%** | 48.0433% | 43.1505% | Substantial Improvement |
-| `multiple_optima` | 15.3224% | 15.1084% | +0.2140% | 23.7793% | 23.6705% | Modest Improvement |
-| `large_capacity` | 0.2756% | 0.2028% | +0.0728% | 0.7461% | 0.5607% | Modest Improvement |
-| `inverse_strongly_correlated` | 2.1602% | 2.0937% | +0.0665% | 3.8861% | 3.8920% | Modest Improvement |
-| `uncorrelated` | 0.2712% | 0.2587% | +0.0125% | 0.8879% | 0.8931% | Essentially Neutral |
-| `almost_equal_weights` | 0.2130% | 0.2190% | -0.0060% | 0.6813% | 0.7273% | Negligible Variation |
-| `strongly_correlated` | 0.9981% | 1.0048% | -0.0067% | 2.3250% | 2.3331% | Negligible Variation |
-| `weakly_correlated` | 1.6784% | 1.6961% | -0.0177% | 3.0182% | 3.0541% | Negligible Variation |
-| `subset_sum` | 1.6434% | 1.7175% | -0.0741% | 3.8659% | 4.0375% | Minor Deterioration |
-| **Pooled Benchmark Total** | **11.9871%** | **10.0274%** | **+1.9597%** | **23.1465%** | **20.0892%** | **Targeted Improvement** |
+| Held-Out Family ($k$) | Baseline 13-Feat MAE (%) | Combined 15-Feat MAE (%) | Paired Diff $d_k$ (pp) | Relative Change (%) | Baseline RMSE (%) | Combined RMSE (%) | Trade-Off Assessment |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `small_capacity` | 49.3169% | 34.8154% | **+14.5015 pp** | **-29.40%** | 49.3500% | 35.2122% | Massive Targeted Resolution |
+| `greedy_trap` | 47.9918% | 43.1477% | **+4.8441 pp** | **-10.10%** | 48.0433% | 43.1505% | Substantial Improvement |
+| `multiple_optima` | 15.3224% | 15.1084% | +0.2140 pp | -1.40% | 23.7793% | 23.6705% | Modest Improvement |
+| `large_capacity` | 0.2756% | 0.2028% | +0.0728 pp | -26.43% | 0.7461% | 0.5607% | Modest Improvement |
+| `inverse_strongly_correlated` | 2.1602% | 2.0937% | +0.0665 pp | -3.08% | 3.8861% | 3.8920% | Modest Improvement |
+| `uncorrelated` | 0.2712% | 0.2587% | +0.0125 pp | -4.61% | 0.8879% | 0.8931% | Essentially Neutral |
+| `almost_equal_weights` | 0.2130% | 0.2190% | -0.0060 pp | +2.82% | 0.6813% | 0.7273% | Negligible Variation |
+| `strongly_correlated` | 0.9981% | 1.0048% | -0.0067 pp | +0.67% | 2.3250% | 2.3331% | Negligible Variation |
+| `weakly_correlated` | 1.6784% | 1.6961% | -0.0177 pp | +1.05% | 3.0182% | 3.0541% | Negligible Variation |
+| `subset_sum` | 1.6434% | 1.7175% | -0.0741 pp | +4.51% | 3.8659% | 4.0375% | Minor Deterioration |
+| **Pooled Benchmark Total** | **11.9871%** | **10.0274%** | **+1.9597 pp** | **-16.35%** | **23.1465%** | **20.0892%** | **Targeted Improvement** |
 
 ### Family-Level Statistical Hypothesis Test ($N = 10$ Families):
 - **Exact Two-Sided Wilcoxon Signed-Rank Statistic:** $W = 17.0$
 - **Exact Two-Sided Permutation $p$-value:** $p = 0.3223$ (Not statistically significant at $\alpha = 0.05$).
 - **Rank-Biserial Effect Size:** $r_{\text{rb}} = +0.3818$
-- **Median Paired Difference:** $+0.0331\%$
-- **Scientific Conclusion:** The 15-feature model achieves dramatic targeted improvements on `small_capacity` (+14.50%) and `greedy_trap` (+4.84%) while keeping degradation across other families below $0.075\%$. However, when treating the 10 fixed families as the unit of analysis, the overall difference across families is **not statistically significant** ($p = 0.3223$).
+- **Median Paired Difference:** $+0.0331 \text{ pp}$
+- **Scientific Conclusion:** The 15-feature model achieves dramatic targeted improvements on `small_capacity` (+14.50 pp absolute, -29.40% relative) and `greedy_trap` (+4.84 pp absolute, -10.10% relative) while keeping degradation across other families below $0.08 \text{ pp}$. However, when treating the 10 fixed families as the unit of analysis, the overall difference across families is **not statistically significant** ($p = 0.3223$).
 
 ---
 

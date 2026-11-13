@@ -185,7 +185,7 @@ The Tri-Heuristic Portfolio ($G_{\text{portfolio}} = \max \{G_d, G_p, G_w\}$) pr
 
 **Defensible Scientific Limitation:**
 Despite neutralizing single-item traps, the portfolio **does not guarantee global protection against combinatorial adversarial instances**:
-- On the `subset_sum` family, the maximum realized gap reaches **$40.79\%$**.
+- Benchmark-wide, the maximum realized portfolio gap reaches **$16.64\%$** (occurring on `small_capacity`). On `subset_sum`, the portfolio reduces the single-greedy worst-case gap from **$41.79\%$** down to **$11.64\%$** (with family mean gap $0.16\%$), but discrete packing slack prevents exact closure (an early exploratory draft had transcribed the single-greedy $41.79\%$ bound as $40.79\%$).
 - Across the entire benchmark, $5.63\%$ of instances (901 instances) still violate the $1.0\%$ tolerance threshold.
 - Therefore, the portfolio cannot replace exact optimization when bounded regret or strict optimality is required.
 

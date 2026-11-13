@@ -90,15 +90,17 @@
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **1. Always Exact (CPLEX/DP)** | N/A | **0.0000%** | **0.00%** | 0 (0.00%) | 16,000 | 100.00% | 3,531.90s | $1.00\times$ | 0.00% |
 | **2. Always Greedy (Density)** | N/A | 5.4615% | 49.80% | 3,092 (19.33%) | 0 | 0.00% | **0.75s** | **$4,709.20\times$** | **99.98%** |
-| **3. Tri-Heuristic Portfolio** | N/A | **0.2368%** | 40.79% | 901 (5.63%) | 0 | 0.00% | **1.60s** | **$2,207.44\times$** | **99.95%** |
+| **3. Tri-Heuristic Portfolio** | N/A | **0.2368%** | 16.64%* | 901 (5.63%) | 0 | 0.00% | **1.60s** | **$2,207.44\times$** | **99.95%** |
 | **4. Naive ML Gating** | $\tau = 0.5\%$ | 2.7423% | 49.80% | 1,302 (8.14%) | 6,887 | 43.04% | 246.16s | $14.35\times$ | 93.03% |
 | **4. Naive ML Gating** | $\tau = 1.0\%$ | 3.1037% | 49.80% | 1,353 (8.46%) | 5,875 | 36.72% | 224.38s | $15.74\times$ | 93.65% |
 | **4. Naive ML Gating** | $\tau = 2.0\%$ | 3.8029% | 49.80% | 1,488 (9.30%) | 4,690 | 29.31% | 219.39s | $16.10\times$ | 93.79% |
 | **4. Naive ML Gating** | $\tau = 5.0\%$ | 4.4983% | 49.80% | 1,578 (9.86%) | 3,452 | 21.58% | 216.65s | $16.30\times$ | 93.87% |
-| **5. Reliability-Gated ($2\sigma$)** | $\tau = 0.5\%$ | **0.0288%** | 25.15% | 246 (1.54%) | 9,251 | 57.82% | 375.35s | $9.41\times$ | 89.37% |
-| **5. Reliability-Gated ($2\sigma$)** | $\tau = 1.0\%$ | **0.0463%** | 25.15% | **192 (1.20%)** | 8,146 | 50.91% | **279.31s** | **$12.65\times$** | **92.09%** |
+| **5. Reliability-Gated ($2\sigma$)** | $\tau = 0.5\%$ | **0.0288%** | 3.74% | 246 (1.54%) | 9,251 | 57.82% | 375.35s | $9.41\times$ | 89.37% |
+| **5. Reliability-Gated ($2\sigma$)** | $\tau = 1.0\%$ | **0.0463%** | **5.84%** | **192 (1.20%)** | 8,146 | 50.91% | **279.31s** | **$12.65\times$** | **92.09%** |
 | **5. Reliability-Gated ($2\sigma$)** | $\tau = 2.0\%$ | 2.7618% | 49.80% | 941 (5.88%) | 6,482 | 40.51% | 231.33s | $15.28\times$ | 93.46% |
 | **5. Reliability-Gated ($2\sigma$)** | $\tau = 5.0\%$ | 3.7157% | 49.80% | 1,196 (7.48%) | 4,881 | 30.51% | 223.21s | $15.82\times$ | 93.68% |
+
+*\*Note: 16.64% is the benchmark-wide maximum portfolio gap (occurring on `small_capacity`); on `subset_sum`, the portfolio maximum gap is 11.64%, mitigating the single-greedy worst-case gap of 41.79% (which had been transcribed as 40.79% in early exploratory drafts).*
 
 *Key Validated Finding: At $\tau = 1.0\%$, Reliability-Aware Gating eliminates $85.8\%$ of tolerance violations ($192$ vs $1,353$) and drops realized suboptimality to $0.0463\%$, while achieving an independently reproduced net wall-clock time saved of **$92.09\%$**.*
 

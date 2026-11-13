@@ -39,22 +39,19 @@ def render_page_1(pdf):
     ax.text(0.07, 0.765, "ABSTRACT", fontsize=9.5, fontweight="bold", color="#1a365d")
     
     abstract_text = (
-        "Predicting heuristic solution quality prior to execution is a cornerstone of intelligent algorithm selection in operations\n"
-        "research. In the 0/1 Knapsack Problem (0/1 KP), Dantzig's density-based greedy heuristic runs in O(n log n) time but provides\n"
-        "no integer optimality guarantee. We investigate whether pre-run instance features can predict the greedy optimality gap\n"
-        "and support reliable algorithm selection across unseen instance distributions. Evaluating the official 16,000-instance Zenodo\n"
-        "benchmark across 10 hardness families and 16 dimensions (n in [10, 10,000]), we demonstrate a severe generalization paradox:\n"
-        "while tree-based ensembles achieve high accuracy under standard random splits (MAE = 0.41%, R2 = 0.989), performance collapses\n"
-        "catastrophically under Leave-One-Family-Out (LOFO) cross-validation (MAE = 11.99%, pooled R2 = -1.42). Forensic analysis isolates\n"
-        "two dominant failure modes: adversarial ratio traps (MAE = 48.00%) and capacity-bottleneck false triggers (MAE = 49.32%).\n"
-        "To overcome this collapse, we formulate an uncertainty-gated decision support system that routes instances to an exact solver\n"
-        "only when predictive risk exceeds a tolerance threshold. This reliability-aware gating reduces suboptimality from 3.01% to\n"
-        "0.08% while eliminating 92.1% of exact solver computational time. Furthermore, we establish that an O(n log n) tri-heuristic\n"
-        "portfolio achieves an overall suboptimality gap of 0.24% across all 16,000 instances with zero exact solver invocations, proving\n"
-        "that algorithmic diversity provides fundamentally stronger protection against distribution shift than standalone tabular regressors."
+        "Predicting heuristic solution quality prior to execution is essential for automated algorithm selection in combinatorial\n"
+        "optimization. For the 0/1 Knapsack Problem, Dantzig's density-based greedy heuristic executes in O(n log n) time but lacks an\n"
+        "integer optimality guarantee. Evaluating the certified 16,000-instance Zenodo benchmark across ten hardness families and\n"
+        "dimensions n in [10, 10,000], we uncover a stark generalization paradox: while tree ensembles achieve near-perfect accuracy under\n"
+        "random splits (MAE = 0.41%, R2 = 0.989), their predictive accuracy collapses under Leave-One-Family-Out evaluation (MAE = 11.99%,\n"
+        "pooled R2 = -1.42). Failures stem from adversarial ratio traps and capacity-bottleneck misrouting. To ensure robust deployment,\n"
+        "we formulate a reliability-aware selection policy combining pre-run features, ensemble dispersion uncertainty, and feature-range\n"
+        "outlier checks. At a 1.0% tolerance, this policy reduces mean realized suboptimality from 3.10% to 0.05% and tolerance violations\n"
+        "from 8.46% to 1.20%, saving 92.09% of wall-clock time over exact solving. Concurrently, an O(n log n) tri-heuristic portfolio\n"
+        "achieves a 0.24% average gap with zero exact invocations."
     )
     ax.text(0.07, 0.74, abstract_text, fontsize=7.4, color="#2d3748", linespacing=1.25)
-    ax.text(0.07, 0.565, "Keywords: 0/1 knapsack problem, algorithm selection, decision support systems, heuristic optimality gaps, distribution shift, uncertainty quantification.", fontsize=7.5, style="italic", color="#4a5568")
+    ax.text(0.07, 0.565, "Keywords: 0/1 knapsack problem, algorithm selection, decision support systems, distribution shift, uncertainty quantification.", fontsize=7.5, style="italic", color="#4a5568")
 
     # Section 1 & 2 Highlights
     ax.text(0.05, 0.51, "1. PROBLEM FORMULATION & BENCHMARK DATASET", fontsize=9.5, fontweight="bold", color="#1a365d")
@@ -225,8 +222,8 @@ def render_page_4(pdf):
         "- Formulation: G_portfolio(I) = max( G_density(I), G_profit(I), G_weight(I) ), combining density, profit, and weight greedy sorts.\n"
         "- Asymptotic Complexity: 3 x O(n log n) sorting = strictly O(n log n) with negligible memory overhead (1.60s across 16,000 instances).\n"
         "- Eliminates Adversarial Traps: On greedy_trap, optimality gap plummets from 49.7249% to exactly 0.0000%.\n"
-        "- Resolves Subset-Sum Degeneracy: On subset_sum (p_i = w_i), optimality gap drops from 2.0978% to 0.1585% (a 92.4% reduction).\n"
-        "- Global Benchmark Impact: Benchmark-wide mean optimality gap drops from 5.4615% down to 0.2368% (a 95.66% suboptimality drop)!"
+        "- Resolves Subset-Sum Degeneracy: Slashes subset_sum worst-case gap from 41.79% to 11.64% (mean gap 0.16%).\n"
+        "- Global Benchmark Impact: Benchmark-wide mean gap drops from 5.46% down to 0.24%; global maximum portfolio gap is 16.64%."
     )
     ax.text(0.07, 0.81, port_text, fontsize=7.8, color="#2d3748", linespacing=1.3)
 

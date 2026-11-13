@@ -53,7 +53,7 @@
 | **D.2** | **False Certainty Case Auditing:** Severe underestimation cases where $\hat{\sigma} \le 1.0\%$ but error $> 5.0\%$ logged. | **PASSED** | Exactly **2,809 instances (17.56%)** cataloged and analyzed in Section 11 and `false_certainty_cases.csv`. |
 | **D.3** | **Uncertainty Error Detection ROC-AUC:** Error detection discriminative ability assessed. | **PASSED** | Global ROC-AUC is **$0.6685$** (exceeds $0.96$ on non-adversarial families). |
 | **D.4** | **Operational Gating Verification:** Decision logic evaluated at $\tau = 1.0\%$ across all 16,000 instances. | **PASSED** | Escalation rate: 50.91%, Mean realized gap: 0.0463%, Violations: 1.20% (192 instances) (`algorithm_selection_summary.csv`). |
-| **D.5** | **Tri-Heuristic Portfolio Limitations:** Explicit reporting of worst-case regret on combinatorial structures. | **PASSED** | Neutralizes single-item greedy traps ($0.0\%$ gap), but max regret reaches **$40.79\%$ on `subset_sum`**; reported honestly in Section 14. |
+| **D.5** | **Tri-Heuristic Portfolio Limitations:** Explicit reporting of worst-case regret on combinatorial structures. | **PASSED** | Neutralizes single-item greedy traps ($0.0\%$ gap); benchmark-wide maximum gap is **$16.64\%$** (on `small_capacity`); reduces `subset_sum` single-greedy maximum gap from **$41.79\%$** to **$11.64\%$**; reported honestly in Section 14. |
 
 ---
 

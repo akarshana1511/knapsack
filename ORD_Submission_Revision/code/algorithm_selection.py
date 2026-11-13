@@ -174,7 +174,7 @@ def run_algorithm_selection():
         "Net_Wall_Clock_Speedup": float(total_exact_time_sec / total_portfolio_time_sec),
         "Net_Wall_Clock_Saved_Pct": float((total_exact_time_sec - total_portfolio_time_sec) / total_exact_time_sec * 100.0),
         "Theoretical_Solver_Time_Saved_Pct": 100.0,
-        "Portfolio_Limitation_Note": "Empirically neutralizes single-item greedy traps (0.0% gap), but max regret reaches 40.8% on subset-sum."
+        "Portfolio_Limitation_Note": "Neutralizes single-item greedy traps (0.0% gap); reduces subset-sum max gap from 41.79% to 11.64% (benchmark max 16.64%)."
     })
     
     # Gating Policies across tolerance thresholds

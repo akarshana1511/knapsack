@@ -1,0 +1,9 @@
+Metric,Value
+Total Out-of-Fold Instances,16000
+Nominal Two-Sigma Confidence Interval Target (%),95.0%
+Empirical Two-Sigma Coverage Rate (%),55.39%
+Empirical Coverage Deficit (%),39.61%
+Global Spearman Rank Correlation (sigma vs error),0.3725
+Global ROC-AUC (Uncertainty Detecting Error > 2%),0.6685
+Total False Certainty Cases (sigma <= 1% and error > 5%),2809
+False Certainty Percentage (%),17.56%

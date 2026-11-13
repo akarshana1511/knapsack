@@ -1,0 +1,7 @@
+Scope,Metric,Regime_A_Full_N16000,Regime_B_Filtered_N15999,Absolute_Difference
+Benchmark Global,Mean Optimality Gap (%),5.461516580800326,5.4618579469220085,0.0003413661216828956
+Benchmark Global,Std Dev Optimality Gap (%),14.887020321520476,14.887422968266907,0.00040264674643175624
+Benchmark Global,Median Optimality Gap (%),0.011401244849999999,0.0114147921,1.3547250000000774e-05
+Benchmark Global,Max Optimality Gap (%),49.8,49.8,0.0
+Family: small_capacity,Mean Optimality Gap (%),0.47678331529968754,0.4770814912317073,0.0002981759320197508
+Family: small_capacity,Std Dev Optimality Gap (%),1.8025332421551497,1.8030576782782828,0.0005244361231331318

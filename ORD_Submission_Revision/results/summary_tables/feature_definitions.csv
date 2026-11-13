@@ -1,0 +1,16 @@
+Index,Feature,Category,Complexity,Formula,Physical Meaning
+1,n,Scale,O(1),n = |w|,Number of available items in the candidate pool.
+2,capacity,Scale,O(1),C,Knapsack carrying capacity constraint.
+3,capacity_ratio,Constraint Tightness,O(n),C / sum(w_i),Fraction of total item weight packable in the knapsack.
+4,total_weight,Scale,O(n),sum(w_i),Sum of weights across all items in the pool.
+5,total_profit,Scale,O(n),sum(p_i),Sum of profits across all items in the pool.
+6,average_weight,Central Tendency,O(n),mean(w_i),Mean weight of candidate items.
+7,average_profit,Central Tendency,O(n),mean(p_i),Mean profit of candidate items.
+8,maximum_weight,Dispersion / Extreme,O(n),max(w_i),Weight of the heaviest item.
+9,maximum_profit,Dispersion / Extreme,O(n),max(p_i),Profit of the most valuable item.
+10,profit_weight_correlation,Correlation,O(n),"Pearson r(w, p)",Linear association between profit and weight (Pisinger hardness).
+11,ratio_mean,Density,O(n),sum(p_i) / sum(w_i),Aggregate profit density across the item pool.
+12,profit_max_to_mean,Dispersion,O(n),max(p_i) / mean(p_i),Dominance ratio of the most valuable item.
+13,weight_max_to_mean,Dispersion,O(n),max(w_i) / mean(w_i),Dominance ratio of the heaviest item.
+14,items_fit_estimate,Bottleneck (Domain),O(n),C / mean(w_i),Estimated number of average items packable into knapsack.
+15,max_fit_estimate,Bottleneck (Domain),O(n),C / max(w_i),Feasibility ratio of packing the single heaviest item.

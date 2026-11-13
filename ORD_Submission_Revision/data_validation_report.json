@@ -1,0 +1,89 @@
+{
+  "dataset_path": "D:\\knapsack\\data\\raw\\instances.csv",
+  "total_rows": 16000,
+  "total_columns": 44,
+  "checks": {
+    "row_count_16000": {
+      "passed": true,
+      "actual": 16000,
+      "expected": 16000
+    },
+    "family_balance": {
+      "passed": true,
+      "family_counts": {
+        "uncorrelated": 1600,
+        "weakly_correlated": 1600,
+        "strongly_correlated": 1600,
+        "subset_sum": 1600,
+        "inverse_strongly_correlated": 1600,
+        "almost_equal_weights": 1600,
+        "multiple_optima": 1600,
+        "greedy_trap": 1600,
+        "small_capacity": 1600,
+        "large_capacity": 1600
+      }
+    },
+    "dimension_balance": {
+      "passed": true,
+      "dimension_counts": {
+        "10": 1000,
+        "20": 1000,
+        "30": 1000,
+        "50": 1000,
+        "75": 1000,
+        "100": 1000,
+        "150": 1000,
+        "250": 1000,
+        "400": 1000,
+        "650": 1000,
+        "1000": 1000,
+        "1600": 1000,
+        "2500": 1000,
+        "4000": 1000,
+        "6500": 1000,
+        "10000": 1000
+      }
+    },
+    "all_proven_optimal": {
+      "passed": true,
+      "statuses": {
+        "proven_optimal": 16000
+      }
+    },
+    "optimal_objective_non_negative": {
+      "passed": true,
+      "min_opt": 0.0,
+      "max_opt": 5609810.0,
+      "zero_opt_count": 1,
+      "zero_opt_instances": [
+        "KB000838"
+      ],
+      "notes": "Instance KB000838 has capacity 260 < min(w_i), yielding legitimate OPT=0 and greedy=0 (gap=0.0%)."
+    },
+    "greedy_density_feasible": {
+      "passed": true,
+      "max_greedy_exceedance": 0.0
+    },
+    "gap_arithmetic_match": {
+      "passed": true,
+      "max_absolute_discrepancy": 4.999733960175945e-11,
+      "tolerance": 0.0001
+    },
+    "gap_non_negative": {
+      "passed": true,
+      "min_stored_gap": 0.0,
+      "max_stored_gap": 49.8
+    },
+    "zero_duplicate_instance_ids": {
+      "passed": true,
+      "duplicate_count": 0
+    }
+  },
+  "missing_values": {
+    "target_capacity_ratio": 1600,
+    "profit_weight_correlation": 1600,
+    "dynamic_programming_runtime_seconds": 4123,
+    "unique_optimum": 3300
+  },
+  "overall_validation_passed": true
+}

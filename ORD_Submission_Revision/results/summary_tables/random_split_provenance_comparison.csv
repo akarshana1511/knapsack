@@ -1,0 +1,7 @@
+Model,Data_Tier,MAE,RMSE,R2
+Random Forest,Tier 1: Original Manuscript (Single Seed),0.43,1.58,0.988
+Random Forest,Tier 2: Exploratory Prototype (5 Seeds),0.4111,1.5657,0.9886
+Random Forest,"Tier 3: Newly Reproduced (5 Seeds, 95% CI)",0.4104377050897958,1.5603508760598757,0.9886756533666123
+Hist Gradient Boosting,"Tier 3: Newly Reproduced (5 Seeds, 95% CI)",0.4356144889157161,1.5070369643059158,0.9894544227563689
+Linear Regression (OLS),Tier 1: Original Manuscript (Single Seed),2.38,4.47,0.907
+Linear Regression (OLS),"Tier 3: Newly Reproduced (5 Seeds, 95% CI)",2.3640840995208707,4.444121756574025,0.9084371230744612

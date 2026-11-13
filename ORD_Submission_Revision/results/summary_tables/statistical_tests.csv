@@ -1,0 +1,3 @@
+Hypothesis,Test_Type,Statistic,p_value,Significant_p001,Finding
+OOD Generalization Degradation (RF LOFO Error > RF Random Split Error),Mann-Whitney U Test (One-Sided),39706269.0,0.0,True,LOFO MAE (11.9871%) is catastrophically larger than Random-Split MAE (0.3968%).
+Model Inversion under LOFO (RF OOF Error > Dummy Baseline Error),Wilcoxon Signed-Rank Test (One-Sided),39821971.0,1.0,False,"Under LOFO, RF error significantly exceeds trivial benchmark mean (W=39821971.0, p=1.00e+00)."

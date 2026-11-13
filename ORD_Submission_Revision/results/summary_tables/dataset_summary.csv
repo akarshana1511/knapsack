@@ -1,0 +1,15 @@
+Metric,Value
+Total Problem Instances,16000
+Instance Families (Fixed Designed Groups),10
+Instances per Family,"1,600"
+Problem Dimensions (n),16
+Instances per Dimension,"1,000"
+Replicates per Family-Dimension Cell,100
+Certified Optimal Status Rate (%),100.0%
+Duplicate Instance IDs,0
+Features / Columns Count,44
+Missing Values (Total Cells),10623
+Zero-Optimum Instance ID,KB000838
+Zero-Optimum Absolute Regret,|0 - 0| = 0 (Exact Optimum Achieved)
+Zero-Optimum Gap Convention,Delta = 0.0% (Approximation Definition)
+Zenodo DOI,10.5281/zenodo.21976185

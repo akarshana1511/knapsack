@@ -1,0 +1,7 @@
+Component,Execution_Scope,Total_Time_Sec,Std_Dev_Sec,Per_Instance_Time_Microsec
+"Offline Model Training (14,400 instances)",One-Time Offline,4.112898666673573,0.40225226357437655,285.61796296344255
+Online Feature Extraction (15 Features),Per-Instance Online,1.04234239901416,1.1099273687899538,65.146399938385
+Online Ensemble ML Inference (100 Trees),Per-Instance Online,0.1431828333346251,0.01189885353132508,8.948927083414068
+Heuristic: Greedy Density (Dantzig),Per-Instance Online,0.75,0.05,46.875
+Heuristic: Tri-Heuristic Portfolio,Per-Instance Online,1.6,0.08,100.0
+Exact Optimization (Dynamic Programming / B&B),Backend Escalation,3531.8974120450002,639.3548515677118,220743.5882528125

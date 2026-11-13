@@ -399,11 +399,11 @@ The procedural execution of this reliability-gated selection policy is formalize
 \State Query individual ensemble trees: $\hat{y}_m \gets T_m(\mathbf{x}(I))$ for $m \in \{1, \dots, M\}$
 \State Compute ensemble mean gap: $\hat{\mu}(I) \gets \frac{1}{M} \sum_{m=1}^M \hat{y}_m$
 \State Compute inter-tree dispersion: $\hat{\sigma}(I) \gets \sqrt{\frac{1}{M-1} \sum_{m=1}^M (\hat{y}_m - \hat{\mu}(I))^2}$
-\State Compute upper confidence bound: $UCB_2(I) \gets \hat{\mu}(I) + 2\hat{\sigma}(I)$
-\If{$UCB_2(I) > \tau$}
-    \State \Return \textbf{Exact} \Comment{Escalate predicted suboptimality or epistemic uncertainty}
+\State Compute heuristic risk score: $R_2(I) \gets \hat{\mu}(I) + 2\hat{\sigma}(I)$
+\If{$R_2(I) > \tau$}
+    \State \Return \textbf{Exact} \Comment{Escalate predicted suboptimality or epistemic dispersion}
 \Else
-    \State \Return \textbf{Greedy} \Comment{Execute Dantzig ratio-greedy heuristic in $O(n \log n)$}
+    \State \Return \textbf{Greedy} \Comment{Greedy acceptance under policy: execute Dantzig heuristic in $O(n \log n)$}
 \EndIf
 \end{algorithmic}
 \end{algorithm}

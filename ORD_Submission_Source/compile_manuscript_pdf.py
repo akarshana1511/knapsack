@@ -127,14 +127,15 @@ def render_page_1(pdf=None, save_img=True):
         "In operational reality, instances undergo structural distribution shifts (Smith-Miles and Bowly 2021). This motivates our research:\n\n"
         "Research Question (RQ1): Can pre-run instance features reliably predict greedy heuristic optimality gaps on 0/1 knapsack\n"
         "families excluded from training, and can predictive uncertainty support risk-aware algorithm selection under distribution shift?\n\n"
-        "Contributions: We evaluate an exactly solved and computationally verified 16,000-instance benchmark (Williams 2026), reveal the Generalization Paradox under LOFO\n"
-        "cross-validation, identify two root physical failure modes, and formulate a reliability-aware algorithm selection policy that combines\n"
-        "pre-run features, ensemble dispersion uncertainty, and feature-range outlier detection to support risk-aware heuristic deployment through empirical uncertainty screening and exact-solver escalation."
+        "Contributions: We evaluate an exactly solved and computationally verified 16,000-instance benchmark (Williams 2026),\n"
+        "reveal the Generalization Paradox under LOFO cross-validation, identify two root physical failure modes, and formulate\n"
+        "a reliability-aware algorithm selection policy that combines pre-run features, ensemble dispersion uncertainty, and\n"
+        "feature-range outlier detection to support risk-aware heuristic deployment through empirical uncertainty screening and exact escalation."
     )
     ax.text(0.05, 0.604, intro_text, fontsize=6.7, color="#2d3748", linespacing=1.18, va="top")
     
-    # Section 2: Related Work
-    ax.text(0.05, 0.368, "2. RELATED WORK", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
+    # Section 2: Related Work (anchored with consistent vertical spacing at y=0.346, well below intro_text bottom at y=0.372)
+    ax.text(0.05, 0.346, "2. RELATED WORK", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
     rw_text = (
         "2.1 0/1 Knapsack Hardness: Pisinger (2005) established that knapsack difficulty is dictated primarily by the correlation between\n"
         "weights and profits rather than instance scale n. Uncorrelated instances are easily solved by core reductions, whereas strongly\n"
@@ -148,7 +149,7 @@ def render_page_1(pdf=None, save_img=True):
         "Quantifying predictive dispersion via Random Forest ensemble variance (Breiman 2001) enables safety filtering. Concurrently,\n"
         "combining complementary heuristics into algorithm portfolios provides empirical worst-case robustness (Gomes and Selman 2001)."
     )
-    ax.text(0.05, 0.348, rw_text, fontsize=6.7, color="#2d3748", linespacing=1.18, va="top")
+    ax.text(0.05, 0.328, rw_text, fontsize=6.7, color="#2d3748", linespacing=1.18, va="top")
     
     add_header_footer(ax, "Reliability-Aware Knapsack Algorithm Selection Under Distribution Shift", 1)
     if save_img:

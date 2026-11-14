@@ -56,7 +56,7 @@ However, standard machine learning paradigms assume that training and deployment
 \textbf{Research Question:} \textit{Can pre-run instance features reliably predict greedy heuristic optimality gaps on 0/1 knapsack families excluded from training, and can predictive uncertainty support risk-aware algorithm selection under distribution shift?}
 \end{quote}
 
-In this paper, we conduct an extensive scientific investigation on the computationally verified 16,000-instance Zenodo benchmark~\cite{williams2026knapsack}. We uncover an acute generalization paradox: models achieving near-perfect in-distribution predictive performance collapse completely out-of-distribution. To resolve this vulnerability, we establish and validate a reliability-aware algorithm selection framework that combines pre-run features, ensemble dispersion uncertainty, and a feature-range outlier check.
+\noindent\textbf{Contributions:} We evaluate an exactly solved and computationally verified 16,000-instance benchmark~\cite{williams2026knapsack}, reveal the Generalization Paradox under LOFO cross-validation, identify two root physical failure modes, and formulate a reliability-aware algorithm selection policy that combines pre-run features, ensemble dispersion uncertainty, and feature-range outlier detection to support risk-aware heuristic deployment through empirical uncertainty screening and exact escalation.
 
 \section{Related Work}
 \label{sec:related_work}

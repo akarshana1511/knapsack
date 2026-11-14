@@ -150,3 +150,4 @@ The following master table confirms complete numerical consistency across the ab
 ## 6. Final Certification
 
 The manuscript `ORD_Submission_Final.pdf` and its companion LaTeX source `ORD_Submission_Final.tex` have been systematically audited across all 10 pages. All mathematical formulas, callout boxes, footnotes, and headings are properly typeset with no overlapping text, clipped margins, or broken characters. All experimental numbers remain strictly faithful to the verified 16,000-instance benchmark dataset. The manuscript is fully ready for formal submission to *Operations Research and Decisions (ORD)*.
+

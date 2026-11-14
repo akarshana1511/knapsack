@@ -242,7 +242,7 @@ def render_page_3(pdf=None, save_img=True):
     reg_wrapped = "\n".join([textwrap.fill(p, width=115, subsequent_indent="   " if p[0].isdigit() else "") for p in reg_p])
     ax.text(0.05, 0.905, reg_wrapped, fontsize=7.8, color="#2d3748", linespacing=1.16, va="top")
 
-    ax.text(0.05, 0.690, "5. PRE-RUN FEATURE ENGINEERING & ZERO-LEAKAGE POLICY", fontsize=11.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.665, "5. PRE-RUN FEATURE ENGINEERING & ZERO-LEAKAGE POLICY", fontsize=11.0, fontweight="bold", color="#0f2942", va="top")
     feat_p1 = "To ensure valid operational deployment, all features must be extractable strictly prior to executing any solver or heuristic. Any feature requiring OPT(I), G_d(I), Delta(I), solver runtimes, or branch bitstrings constitutes fatal target data leakage. We evaluate two explicit feature spaces:"
     feat_b1 = "• Baseline 13-Feature Space (F_base): Scale descriptors (n, C, W = sum(w), P = sum(p)); capacity ratio (rho_C = C / W); first moments (mu_w = W/n, mu_p = P/n); dispersion metrics (w_max, p_max, lambda_w = w_max/mu_w, lambda_p = p_max/mu_p); aggregate density (r_bar = P/W); and Pearson correlation rho_w,p. These 13 features represent standard distribution moments."
     feat_b2 = "• Extended 15-Feature Space (F_ext): Augments F_base with two domain-informed capacity-bottleneck features: kappa_avg = C / mu_w = (n * C) / sum(w_i), kappa_max = C / w_max. These physical ratios supply explicit capacity grounding, allowing tree splitters to isolate tight capacities from traps."
@@ -254,7 +254,7 @@ def render_page_3(pdf=None, save_img=True):
         textwrap.fill(feat_b2, width=115, subsequent_indent="  "),
         textwrap.fill(feat_p2, width=115)
     ])
-    ax.text(0.05, 0.670, feat_wrapped, fontsize=7.8, color="#2d3748", linespacing=1.16, va="top")
+    ax.text(0.05, 0.645, feat_wrapped, fontsize=7.8, color="#2d3748", linespacing=1.16, va="top")
 
     ax.text(0.05, 0.420, "6. EXPERIMENTAL METHODOLOGY & SCIENTIFIC PROTOCOLS", fontsize=11.0, fontweight="bold", color="#0f2942", va="top")
     meth_p1 = "6.1 Three Provenance Categories: To establish unambiguous scientific provenance, all reported results are partitioned into: Category 1 (Original Baselines, historical single-seed runs); Category 2 (Diagnostic Runs, intermediate ablations evaluating split seeds and loss metrics); and Category 3 (Final Validated Multi-Seed Authoritative Results, multi-seed replicated results on computationally verified benchmark data)."

@@ -293,7 +293,7 @@ def render_page_4(pdf=None, save_img=True):
     ax.text(0.05, 0.914, textwrap.fill(p7_raw, width=115), fontsize=7.6, color="#2d3748", linespacing=1.16, va="top")
 
     t2_title = "Table 2: In-Distribution Performance Across 5 Seeds on 13-Feature Baseline F_base (80/20 Random Partitioning)"
-    ax.text(0.05, 0.884, t2_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.880, t2_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
     data_t2 = [
         ["Random Forest", "0.4104 +/- 0.0231", "[0.3818, 0.4391]", "1.5663 +/- 0.0911", "0.9887 +/- 0.0014"],
         ["Hist Gradient Boosting", "0.4357 +/- 0.0253", "[0.4042, 0.4671]", "1.5074 +/- 0.0699", "0.9895 +/- 0.0011"],
@@ -303,7 +303,7 @@ def render_page_4(pdf=None, save_img=True):
     ]
     col_t2 = ["Model Architecture", "MAE (%) +/- Std", "95% CI for MAE", "RMSE (%) +/- Std", "R2 +/- Std"]
     col_w_t2 = [0.26, 0.19, 0.19, 0.18, 0.18]
-    tab2 = ax.table(cellText=data_t2, colLabels=col_t2, colWidths=col_w_t2, loc="upper left", bbox=[0.05, 0.776, 0.90, 0.092])
+    tab2 = ax.table(cellText=data_t2, colLabels=col_t2, colWidths=col_w_t2, loc="upper left", bbox=[0.05, 0.768, 0.90, 0.098])
     tab2.auto_set_font_size(False)
     tab2.set_fontsize(7.2)
     for k, cell in tab2.get_celld().items():
@@ -314,15 +314,15 @@ def render_page_4(pdf=None, save_img=True):
         elif k[0] % 2 == 0:
             cell.set_facecolor("#f8fafc")
 
-    ax.text(0.05, 0.760, "8. THE GENERALIZATION PARADOX: OUT-OF-DISTRIBUTION COLLAPSE", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.750, "8. THE GENERALIZATION PARADOX: OUT-OF-DISTRIBUTION COLLAPSE", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
     p8_raw = (
         "When evaluated under 10-fold Leave-One-Family-Out (LOFO) cross-validation on F_base, predictive performance collapses catastrophically. "
         "Random Forest MAE surges from 0.4104% to 11.9871% (a 29-fold error amplification), with Pooled R2 dropping to -1.4176."
     )
-    ax.text(0.05, 0.742, textwrap.fill(p8_raw, width=115), fontsize=7.6, color="#2d3748", linespacing=1.16, va="top")
+    ax.text(0.05, 0.732, textwrap.fill(p8_raw, width=115), fontsize=7.6, color="#2d3748", linespacing=1.15, va="top")
 
     t3_title = "Table 3: Leave-One-Family-Out Cross-Validation on Baseline 13-Feature Space F_base (K = 10 Folds)"
-    ax.text(0.05, 0.712, t3_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.698, t3_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
     data_t3 = [
         ["Hist Gradient Boosting", "8.1735%", "9.7339%", "-87,052*", "8.1735%", "17.5985%", "-0.3975"],
         ["Mean Baseline (Dummy)", "10.0851%", "10.1884%", "-86,071*", "10.0851%", "16.5160%", "-0.2309"],
@@ -332,7 +332,7 @@ def render_page_4(pdf=None, save_img=True):
     ]
     col_t3 = ["Model Architecture", "Fold MAE", "Fold RMSE", "Mean Defined Fold R2*", "Pooled MAE", "Pooled RMSE", "Pooled R2"]
     col_w_t3 = [0.24, 0.12, 0.13, 0.16, 0.12, 0.12, 0.11]
-    tab3 = ax.table(cellText=data_t3, colLabels=col_t3, colWidths=col_w_t3, loc="upper left", bbox=[0.05, 0.604, 0.90, 0.092])
+    tab3 = ax.table(cellText=data_t3, colLabels=col_t3, colWidths=col_w_t3, loc="upper left", bbox=[0.05, 0.586, 0.90, 0.098])
     tab3.auto_set_font_size(False)
     tab3.set_fontsize(7.2)
     for k, cell in tab3.get_celld().items():
@@ -343,13 +343,13 @@ def render_page_4(pdf=None, save_img=True):
         elif k[0] % 2 == 0:
             cell.set_facecolor("#f8fafc")
 
-    # Enlarged Derivation Box 8.1 - IMPROVED FONT READABILITY (7.8pt)
-    box_r2_top = 0.588
-    box_r2_h = 0.278
+    # Enlarged Derivation Box 8.1 - Optimized Proportion & Comfortable Padding
+    box_r2_top = 0.570
+    box_r2_h = 0.218
     box_r2_bottom = box_r2_top - box_r2_h
     box_r2 = plt.Rectangle((0.05, box_r2_bottom), 0.895, box_r2_h, fill=True, color="#fffaf0", ec="#dd6b20", lw=1.0)
     ax.add_patch(box_r2)
-    ax.text(0.065, box_r2_top - 0.014, "8.1 MATHEMATICAL DERIVATION: EXTREME NEGATIVE RAW FOLD R2 UNDER LOW TARGET VARIANCE", fontsize=8.8, fontweight="bold", color="#9c4221", va="top")
+    ax.text(0.065, box_r2_top - 0.012, "8.1 MATHEMATICAL DERIVATION: EXTREME NEGATIVE RAW FOLD R2 UNDER LOW TARGET VARIANCE", fontsize=8.5, fontweight="bold", color="#9c4221", va="top")
 
     r2_deriv = (
         "The standard coefficient of determination on held-out fold k evaluates explained variance relative to fold mean:\n"
@@ -367,16 +367,16 @@ def render_page_4(pdf=None, save_img=True):
         "   In contrast, Pooled R2 evaluates all 16,000 predictions against global benchmark variance (SS_tot = 3,545,752, SS_res = 8,572,185):\n"
         "   Pooled R2 = 1 - (8,572,185 / 3,545,752) = -1.4176."
     )
-    ax.text(0.065, box_r2_top - 0.033, r2_deriv, fontsize=7.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.065, box_r2_top - 0.028, r2_deriv, fontsize=7.4, color="#2d3748", linespacing=1.13, va="top")
 
     f2_path = os.path.join(FIG_DIR, "fig2_in_vs_out_mae.png")
     if not os.path.exists(f2_path):
         f2_path = os.path.join(WORKSPACE_ROOT, "figures", "fig2_in_vs_out_mae.png")
     if os.path.exists(f2_path):
         img2 = mpimg.imread(f2_path)
-        fig2_h = 0.180
+        fig2_h = 0.245
         fig2_bottom = box_r2_bottom - 0.015 - fig2_h
-        ax_sub = fig.add_axes([0.15, fig2_bottom, 0.70, fig2_h])
+        ax_sub = fig.add_axes([0.12, fig2_bottom, 0.76, fig2_h])
         ax_sub.imshow(img2)
         ax_sub.axis("off")
         cap_y = fig2_bottom - 0.011

@@ -179,8 +179,9 @@ def render_page_2(pdf=None, save_img=True):
     
     ax.text(0.05, 0.825, "4. THE 16,000-INSTANCE ZENODO BENCHMARK DATASET", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
     p4_text = (
-        "4.1 Benchmark Structure & Factorial Design: We evaluate the computationally verified 16,000-instance benchmark deposited on Zenodo (Williams 2026,\n"
-        "DOI: 10.5281/zenodo.21976185): 16 Dimensions (n in [10, 10,000]) x 10 Hardness Families x 100 Replicates = 16,000 Computationally Verified Instances with exact integer optima."
+        "4.1 Benchmark Structure & Factorial Design: We evaluate the computationally verified 16,000-instance benchmark deposited on Zenodo\n"
+        "(Williams 2026, DOI: 10.5281/zenodo.21976185): 16 Dimensions (n in [10, 10,000]) x 10 Hardness Families x 100 Replicates =\n"
+        "16,000 Computationally Verified Instances with exact integer optima."
     )
     ax.text(0.05, 0.807, p4_text, fontsize=6.7, color="#2d3748", linespacing=1.18, va="top")
     
@@ -757,21 +758,22 @@ def render_page_8(pdf=None, save_img=True):
     p8_note = (
         "Explanation of Max Regret & Violations: Max Regret measures maximum excess suboptimality max(0, gap - tau) on un-escalated instances;\n"
         "for standalone non-gated baselines (tau = N/A), excess regret is evaluated relative to the common 1.0% reference tolerance: max(0, gap - 1.0%).\n"
+        "For the Always Exact policy, Max Regret is defined as zero because no instances are accepted without exact optimization.\n"
         "Violations (0.83%) counts un-escalated instances exceeding 1.0% tolerance (133 / 16,000; worst escape is 5.84% gap, 4.84% regret on KB002585).\n"
         "Runtime Accounting: 275.13s = 273.57s (escalated exact solver) + 1.19s (online ML pipeline) + 0.37s (Dantzig greedy on accepted instances).\n"
         "*Routing F1 of 0.5256 reflects operational Safety Classification (positive class = violation Delta > 1.0%); balanced diagnostic classification yields 0.6798.\n"
         "Baseline 13-feature model achieves 50.91% escalation, 0.0463% gap, 1.20% violations (192 instances), 279.31s time (12.65x speedup), and Safety F1 = 0.5161."
     )
-    ax.text(0.05, 0.390, p8_note, fontsize=6.0, style="italic", color="#742a2a", va="top")
+    ax.text(0.05, 0.395, p8_note, fontsize=5.8, style="italic", color="#742a2a", linespacing=1.12, va="top")
 
     # Embedded Figure 5: Decision Support Tradeoff
     f5_path = os.path.join(FIG_DIR, "fig5_decision_support_tradeoff.png")
     if os.path.exists(f5_path):
         img5 = mpimg.imread(f5_path)
-        ax_sub = fig.add_axes([0.18, 0.080, 0.64, 0.260])
+        ax_sub = fig.add_axes([0.18, 0.068, 0.64, 0.252])
         ax_sub.imshow(img5)
         ax_sub.axis("off")
-    ax.text(0.50, 0.058, "Figure 5: Realized Suboptimality vs. Exact Solver Calls Across Evaluated Selection Policies", fontsize=7.2, color="#4a5568", ha="center", va="top")
+    ax.text(0.50, 0.050, "Figure 5: Realized Suboptimality vs. Exact Solver Calls Across Evaluated Selection Policies", fontsize=7.2, color="#4a5568", ha="center", va="top")
 
     add_header_footer(ax, "13. Complexity & 14. Policy Comparison", 8)
     if save_img:

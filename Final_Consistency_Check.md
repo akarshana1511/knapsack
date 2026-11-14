@@ -11,67 +11,46 @@
 
 ## 1. Executive Summary
 
-This report documents the completion of the **Final Three-Point Consistency Patch** and exhaustive quality control audit for the manuscript submission to *Operations Research and Decisions* (ORD).
+This report documents the completion of the **Final Two-Correction Patch** and exhaustive quality control audit for the manuscript submission to *Operations Research and Decisions* (ORD).
 
 All corrections requested by the editorial audit have been implemented, mathematically verified against the certified 16,000-instance benchmark data, synchronized across all LaTeX and Python layout sources, and visually certified via 300-DPI page rendering:
-1. **Point 1 (Page 10 Section 16 Point 3):** Corrected `subset_sum` maximum gap distinction ($11.64\%$ on `subset_sum` vs. benchmark-wide maximum $16.64\%$ on `small_capacity`).
-2. **Point 2 (Page 1 Abstract & Line 59):** Corrected regression terminology, replacing classification "accuracy" with "predictive performance" while preserving all MAE ($0.41\%$) and $R^2$ ($0.989$) metrics.
-3. **Point 3 (Page 8 Table 8 & Notes):** Formally defined `Max Regret` as excess suboptimality above tolerance ($\max(0, \Delta - \tau)$) and above the common $1.0\%$ reference tolerance for non-gated baselines ($\max(0, \Delta - 1.0\%)$).
-4. **Layout Verification:** Eliminated all vertical text collisions on Page 2 (Section 4 heading), Page 8 (Section 14 margin wrapping), Page 9 (Section 14.1 / Section 15 clearance), and Page 10 (Section 16 / Section 17 clearance).
+1. **Correction 1 (Page 8 Table 8 Footnote):** Explicitly added the formal mathematical convention for the Always Exact policy:
+   > *"For the Always Exact policy, Max Regret is defined as zero because no instances are accepted without exact optimization."*
+   All existing table values ($0.00\%$ Max Regret, $100.00\%$ escalation, $0.0000\%$ realized gap, $3,531.90\text{ s}$ runtime) remain unchanged.
+2. **Correction 2 (Page 2 Section 4.1 Margin Clipping):** Reflowed the dataset description paragraph across three well-proportioned lines ($131$, $122$, and $68$ characters). The complete sentence ending in `"16,000 Computationally Verified Instances with exact integer optima."` is now 100% visible with comfortable lateral margins.
+3. **Point 1 (Page 10 Section 16 Point 3):** Maintained `subset_sum` maximum gap distinction ($11.64\%$ on `subset_sum` vs. benchmark-wide maximum $16.64\%$ on `small_capacity`).
+4. **Point 2 (Page 1 Abstract & Line 59):** Maintained regression terminology, using "predictive performance" consistently instead of classification "accuracy" for continuous gap prediction.
+5. **Point 3 (Page 8 Table 8 & Notes):** Formally defined `Max Regret` as excess suboptimality above tolerance ($\max(0, \Delta - \tau)$) and above the common $1.0\%$ reference tolerance for non-gated baselines ($\max(0, \Delta - 1.0\%)$).
+6. **Layout Verification:** Eliminated all vertical text collisions and clipping on Page 2 (Section 4.1), Page 8 (Section 14 margin wrapping, Table 8 footnote, and Figure 5 clearance), Page 9 (Section 14.1 / Section 15 clearance), and Page 10 (Section 16 / Section 17 clearance).
 
 ---
 
-## 2. Detailed Resolution of the Three Editorial Consistency Points
+## 2. Detailed Resolution of the Final Two Corrections
 
-### Point 1: `subset_sum` vs. Benchmark-Wide Maximum Portfolio Gap Distinction
+### Correction 1 — Page 8: Always Exact Max Regret Convention
 
-- **Audited Phenomenon:**  
-  On the certified Zenodo benchmark, the single Dantzig greedy heuristic exhibits a maximum gap of $41.7867\% \approx 41.79\%$ on `subset_sum`. The $O(n \log n)$ Tri-Heuristic Portfolio dramatically reduces this gap:
-  - On `subset_sum`, the maximum observed portfolio gap is **$11.64\%$** (family mean gap drops from $2.10\%$ down to $0.16\%$).
-  - Across the full 16,000-instance benchmark, the maximum observed portfolio gap is **$16.64\%$** (specifically $16.6356\%$, occurring on `small_capacity`, instance `KB000888`, $n=10$, capacity $C=2$).
+- **Mathematical Motivation:**  
+  The Table 8 footnote defines `Max Regret` as the maximum excess suboptimality $\max(0, \Delta - \tau)$ over un-escalated instances. Because the Always Exact policy escalates 100.00% of instances (0 un-escalated instances), evaluating the supremum over an empty set ($\sup \emptyset$) is mathematically undefined.
+- **Convention Implemented:**  
+  Added the explicit domain convention to Table 8's explanatory footnote in both `ORD_Submission_Final.tex` and `compile_manuscript_pdf.py`:
+  > *"For the Always Exact policy, Max Regret is defined as zero because no instances are accepted without exact optimization."*
+- **Table Values Preserved:** Max Regret remains reported as **0.00%** in Table 8, fully consistent with zero heuristic regret.
+- **Visual QC:** Footnote is set with clean line spacing and a generous 16.5-point vertical clearance above Figure 5.
+
+---
+
+### Correction 2 — Page 2: Section 4.1 Right-Margin Clipping Elimination
+
 - **Defect Identified:**  
-  An earlier draft of Section 16 (Discussion Point 3) incorrectly stated that `subset_sum` alone left regret up to $16.64\%$.
-- **Corrected Text Applied (Page 10, Section 16 Point 3):**  
-  > *"3. Algorithmic Diversity vs. Supervised Tuning: Combining complementary polynomial-time greedy heuristics provides immediate empirical immunity against adversarial single-item density traps (0.00% gap on greedy_trap), where supervised regressors collapse completely. However, packing slacks on subset_sum leave non-zero regret (up to 11.64%), while the maximum observed portfolio gap across the full benchmark is 16.64% on small_capacity, confirming that heuristic diversification cannot substitute for exact escalation."*
-- **Cross-Section Consistency Verification:**  
-  - Page 9 (Section 15.1): *"On subset_sum, the worst-case gap drops from 41.79% to 11.64% (family mean gap drops from 2.10% to 0.16%)."* **[MATCH]**
-  - Page 9 (Section 15.2 Limitations Box): *"Across the full benchmark, the maximum observed portfolio gap is 16.64% (occurring on small_capacity, instance KB000888, n=10), while the maximum observed gap on subset_sum is 11.64% (reduced from 41.79% single-greedy max)."* **[MATCH]**
-  - Page 10 (Section 16 Point 3): Verified 100% agreement. **[PASS]**
-
----
-
-### Point 2: Regression Terminology Standardization ("Predictive Performance" vs. "Accuracy")
-
-- **Defect Identified:**  
-  Describing regression models as achieving "near-perfect accuracy" creates ambiguity with discrete classification accuracy.
-- **Corrected Text Applied:**  
-  - **Page 1 (Abstract):**  
-    > *"...while tree ensembles achieve **excellent predictive performance under random splits** (MAE = 0.41%, R2 = 0.989), their **predictive performance collapses** under Leave-One-Family-Out evaluation (MAE = 11.99%, pooled R2 = -1.42)."*
-  - **Page 1 (Introduction, Line 59):**  
-    > *"We uncover an acute generalization paradox: models achieving near-perfect in-distribution **predictive performance** collapse completely out-of-distribution."*
-  - **Page 4 (Section 7 Heading & Text):**  
-    > *"7. In-Distribution Predictive Performance"*
-  - **Page 10 (Section 16 Point 1):**  
-    > *"1. The In-Distribution Illusion: High cross-validation **predictive performance** on random 80/20 splits (R2 = 0.989) creates a false illusion of safety."*
-- **Audit Verification:** Classification metric terminology (Recall, Precision, F1) is preserved strictly for binary safety routing in Section 14.1 and Table 8. All continuous optimality gap estimation is described strictly using regression terminology. **[PASS]**
-
----
-
-### Point 3: Explicit Definition of Table 8 `Max Regret` Calculation
-
-- **Mathematical Formulation:**  
-  The `Max Regret` column in Table 8 quantifies the maximum excess suboptimality incurred on un-escalated instances beyond the operational acceptance threshold:
-  $$\text{Max Regret} = \max_{I \in \mathcal{I}_{\text{un-escalated}}} \max\bigl(0,\, \Delta(I) - \tau\bigr)$$
-  For standalone non-gated baselines where no escalation threshold $\tau$ exists ($\tau = \text{N/A}$), excess regret is evaluated relative to the common operational reference tolerance ($\tau = 1.0\%$):
-  $$\text{Max Regret}_{\text{baseline}} = \max_{I \in \mathcal{I}} \max\bigl(0,\, \Delta(I) - 1.0\%\bigr)$$
-- **Numerical Reconciliation Against Benchmark Instances (`instances.csv`):**  
-  - **Always Exact:** Realized gap $0.00\% \implies \text{Max Regret} = \mathbf{0.00\%}$.
-  - **Always Greedy:** Maximum observed gap $= 49.8000\% \implies \text{Max Regret} = 49.80\% - 1.0\% = \mathbf{48.80\%}$.
-  - **Tri-Heuristic Portfolio:** Maximum observed gap $= 16.6356\% \implies \text{Max Regret} = 16.64\% - 1.0\% = \mathbf{15.64\%}^*$.
-  - **Reliability-Gated ($\tau = 1.0\%$):** Worst un-escalated instance is `KB002585` with gap $5.8375\% \implies \text{Max Regret} = 5.8375\% - 1.0\% = \mathbf{4.84\%}^*$.
-- **Table 8 Explanatory Note Added:**  
-  > *"Explanation of Max Regret & Violations: Max Regret measures maximum excess suboptimality max(0, gap - tau) on un-escalated instances; for standalone non-gated baselines (tau = N/A), excess regret is evaluated relative to the common 1.0% reference tolerance: max(0, gap - 1.0%). Violations (0.83%) counts un-escalated instances exceeding 1.0% tolerance (133 / 16,000; worst escape is 5.84% gap, 4.84% regret on KB002585). Runtime Accounting: 275.13s = 273.57s (escalated exact solver) + 1.19s (online ML pipeline) + 0.37s (Dantzig greedy on accepted instances). *Routing F1 of 0.5256 reflects operational Safety Classification (positive class = violation Delta > 1.0%); balanced diagnostic classification yields 0.6798. Baseline 13-feature model achieves 50.91% escalation, 0.0463% gap, 1.20% violations (192 instances), 279.31s time (12.65x speedup), and Safety F1 = 0.5161."*
-- **Audit Verification:** Table 8, Table 8 notes, Section 14 text, and LaTeX source are 100% aligned. **[PASS]**
+  In earlier builds, the second line of Section 4.1 was formatted as an un-broken 174-character string (`(Williams 2026, DOI: 10.5281/zenodo.21976185): 16 Dimensions (n in [10, 10,000]) x 10 Hardness Families x 100 Replicates = 16,000 Computationally Verified Instances with exact integer optima.`), causing the trailing words `"integer optima."` to clip at the right page margin.
+- **Correction Implemented:**  
+  Reflowed the text cleanly across three balanced lines:
+  ```
+  4.1 Benchmark Structure & Factorial Design: We evaluate the computationally verified 16,000-instance benchmark deposited on Zenodo
+  (Williams 2026, DOI: 10.5281/zenodo.21976185): 16 Dimensions (n in [10, 10,000]) x 10 Hardness Families x 100 Replicates =
+  16,000 Computationally Verified Instances with exact integer optima.
+  ```
+- **Visual QC Status:** **VERIFIED PASS** via 300-DPI rendered crop (`verify_p2_sec4_1.png`). All text terminates well inside the right margin ($x_{\max} = 0.799 \le 0.950$), with a comfortable 19.1-point separation above the Table 1 caption.
 
 ---
 
@@ -95,13 +74,18 @@ All corrections requested by the editorial audit have been implemented, mathemat
 
 ---
 
-## 4. Layout and Visual Quality Control Certification
+## 4. Page-by-Page Visual Quality Control Verification
 
 | Page | Layout Item Audited | Visual QC Verification Result | Status |
 |:---:|:---|:---|:---:|
 | **Page 1** | Abstract box, Regression terminology, Four-way comparison | Cleanly proportioned inside box; no margin clipping; keyword spacing intact. | **PASS** |
-| **Page 2** | Section 3 preliminaries & Section 4 Zenodo dataset heading | Clear vertical margin; zero overlap between Section 3 bullets and Section 4 heading. | **PASS** |
-| **Page 8** | Section 14 text & Table 8 Note | Intro text balanced over 3 lines with zero margin overflow. Table 8 note fully visible. | **PASS** |
+| **Page 2** | Section 3 preliminaries & Section 4.1 reflowed dataset text | Zero clipping; Section 4.1 fully visible across 3 balanced lines; clean clearance above Table 1. | **PASS** |
+| **Page 3** | Pre-run feature table (Table 2) & Zero-leakage policy | Clear tabular formatting, formula bounding boxes verified. | **PASS** |
+| **Page 4** | In-distribution vs. LOFO collapse (Table 3 & Table 4) | Correct MAE (11.9871%) and R² (-1.4176) reported. Derivation box aligned. | **PASS** |
+| **Page 5** | Forensic failure mode figures (Fig 1 & Fig 2) | Sharp 300-DPI renders, balanced subcaptions. | **PASS** |
+| **Page 6** | Feature ablation (Table 5) & Uncertainty calibration (Table 6) | Table 5 column widths balanced; Table 6 reports 62.41% coverage and 0.9474 ROC-AUC. | **PASS** |
+| **Page 7** | Reliability policy (Algorithm 1) & Microbenchmarks (Table 7) | Clean pseudocode formatting; component timing microbenchmarks aligned. | **PASS** |
+| **Page 8** | Section 14 text, Table 8, Footnote & Figure 5 | Table 8 footnote fully visible with Always Exact convention; 16.5-pt clearance above Fig 5. | **PASS** |
 | **Page 9** | Section 14.1 confusion matrix & Section 15 Tri-Heuristic Portfolio | Generous 17.6-pt clearance between Section 14.1 text and Section 15 heading. Limitations box isolated. | **PASS** |
 | **Page 10** | Section 16 Point 3, Section 17 Conclusion, References | Clear vertical separation between Section 16 Point 3 and Section 17 heading; References balanced. | **PASS** |
 

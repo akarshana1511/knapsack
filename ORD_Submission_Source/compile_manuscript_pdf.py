@@ -285,15 +285,15 @@ def render_page_4(pdf=None, save_img=True):
     ax = fig.add_axes([0, 0, 1, 1])
     ax.axis("off")
 
-    ax.text(0.05, 0.925, "7. IN-DISTRIBUTION PREDICTIVE PERFORMANCE (13-FEATURE BASELINE)", fontsize=11.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.932, "7. IN-DISTRIBUTION PREDICTIVE PERFORMANCE (13-FEATURE BASELINE)", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
     p7_raw = (
         "Under conventional random 80/20 train/test partitioning, machine learning regressors achieve outstanding predictive performance. "
         "Because random partitioning interpolates across all ten hardness clusters, models easily learn density-gap mappings."
     )
-    ax.text(0.05, 0.905, textwrap.fill(p7_raw, width=115), fontsize=7.8, color="#2d3748", linespacing=1.18, va="top")
+    ax.text(0.05, 0.914, textwrap.fill(p7_raw, width=115), fontsize=7.6, color="#2d3748", linespacing=1.16, va="top")
 
-    t2_title = "Table 2: In-Distribution Performance Across 5 Seeds on 13-Feature Baseline F_base\n(80/20 Random Partitioning, Mean +/- Std & 95% Confidence Intervals)"
-    ax.text(0.05, 0.865, t2_title, fontsize=8.5, fontweight="bold", color="#0f2942", linespacing=1.15, va="top")
+    t2_title = "Table 2: In-Distribution Performance Across 5 Seeds on 13-Feature Baseline F_base (80/20 Random Partitioning)"
+    ax.text(0.05, 0.884, t2_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
     data_t2 = [
         ["Random Forest", "0.4104 +/- 0.0231", "[0.3818, 0.4391]", "1.5663 +/- 0.0911", "0.9887 +/- 0.0014"],
         ["Hist Gradient Boosting", "0.4357 +/- 0.0253", "[0.4042, 0.4671]", "1.5074 +/- 0.0699", "0.9895 +/- 0.0011"],
@@ -303,9 +303,9 @@ def render_page_4(pdf=None, save_img=True):
     ]
     col_t2 = ["Model Architecture", "MAE (%) +/- Std", "95% CI for MAE", "RMSE (%) +/- Std", "R2 +/- Std"]
     col_w_t2 = [0.26, 0.19, 0.19, 0.18, 0.18]
-    tab2 = ax.table(cellText=data_t2, colLabels=col_t2, colWidths=col_w_t2, loc="upper left", bbox=[0.05, 0.730, 0.90, 0.115])
+    tab2 = ax.table(cellText=data_t2, colLabels=col_t2, colWidths=col_w_t2, loc="upper left", bbox=[0.05, 0.776, 0.90, 0.092])
     tab2.auto_set_font_size(False)
-    tab2.set_fontsize(7.4)
+    tab2.set_fontsize(7.2)
     for k, cell in tab2.get_celld().items():
         cell.set_edgecolor("#cbd5e0")
         if k[0] == 0:
@@ -314,15 +314,15 @@ def render_page_4(pdf=None, save_img=True):
         elif k[0] % 2 == 0:
             cell.set_facecolor("#f8fafc")
 
-    ax.text(0.05, 0.712, "8. THE GENERALIZATION PARADOX: OUT-OF-DISTRIBUTION COLLAPSE", fontsize=11.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.760, "8. THE GENERALIZATION PARADOX: OUT-OF-DISTRIBUTION COLLAPSE", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
     p8_raw = (
         "When evaluated under 10-fold Leave-One-Family-Out (LOFO) cross-validation on F_base, predictive performance collapses catastrophically. "
         "Random Forest MAE surges from 0.4104% to 11.9871% (a 29-fold error amplification), with Pooled R2 dropping to -1.4176."
     )
-    ax.text(0.05, 0.692, textwrap.fill(p8_raw, width=115), fontsize=7.8, color="#2d3748", linespacing=1.18, va="top")
+    ax.text(0.05, 0.742, textwrap.fill(p8_raw, width=115), fontsize=7.6, color="#2d3748", linespacing=1.16, va="top")
 
-    t3_title = "Table 3: Leave-One-Family-Out Cross-Validation on Baseline 13-Feature Space F_base\n(Fold-Averaged Performance vs. Pooled Benchmark Metrics Across K = 10 Folds)"
-    ax.text(0.05, 0.650, t3_title, fontsize=8.5, fontweight="bold", color="#0f2942", linespacing=1.15, va="top")
+    t3_title = "Table 3: Leave-One-Family-Out Cross-Validation on Baseline 13-Feature Space F_base (K = 10 Folds)"
+    ax.text(0.05, 0.712, t3_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
     data_t3 = [
         ["Hist Gradient Boosting", "8.1735%", "9.7339%", "-87,052*", "8.1735%", "17.5985%", "-0.3975"],
         ["Mean Baseline (Dummy)", "10.0851%", "10.1884%", "-86,071*", "10.0851%", "16.5160%", "-0.2309"],
@@ -332,9 +332,9 @@ def render_page_4(pdf=None, save_img=True):
     ]
     col_t3 = ["Model Architecture", "Fold MAE", "Fold RMSE", "Mean Defined Fold R2*", "Pooled MAE", "Pooled RMSE", "Pooled R2"]
     col_w_t3 = [0.24, 0.12, 0.13, 0.16, 0.12, 0.12, 0.11]
-    tab3 = ax.table(cellText=data_t3, colLabels=col_t3, colWidths=col_w_t3, loc="upper left", bbox=[0.05, 0.515, 0.90, 0.115])
+    tab3 = ax.table(cellText=data_t3, colLabels=col_t3, colWidths=col_w_t3, loc="upper left", bbox=[0.05, 0.604, 0.90, 0.092])
     tab3.auto_set_font_size(False)
-    tab3.set_fontsize(7.4)
+    tab3.set_fontsize(7.2)
     for k, cell in tab3.get_celld().items():
         cell.set_edgecolor("#cbd5e0")
         if k[0] == 0:
@@ -343,23 +343,23 @@ def render_page_4(pdf=None, save_img=True):
         elif k[0] % 2 == 0:
             cell.set_facecolor("#f8fafc")
 
-    # Priority 4: Section 8.1 Mathematical Callout Box - ENHANCED READABILITY & SPACING
-    box_r2_top = 0.500
-    box_r2_h = 0.232
+    # Enlarged Derivation Box 8.1 - IMPROVED FONT READABILITY (7.8pt)
+    box_r2_top = 0.588
+    box_r2_h = 0.278
     box_r2_bottom = box_r2_top - box_r2_h
     box_r2 = plt.Rectangle((0.05, box_r2_bottom), 0.895, box_r2_h, fill=True, color="#fffaf0", ec="#dd6b20", lw=1.0)
     ax.add_patch(box_r2)
-    ax.text(0.07, box_r2_top - 0.015, "8.1 MATHEMATICAL DERIVATION: EXTREME NEGATIVE RAW FOLD R2 UNDER LOW TARGET VARIANCE", fontsize=8.8, fontweight="bold", color="#9c4221", va="top")
+    ax.text(0.065, box_r2_top - 0.014, "8.1 MATHEMATICAL DERIVATION: EXTREME NEGATIVE RAW FOLD R2 UNDER LOW TARGET VARIANCE", fontsize=8.8, fontweight="bold", color="#9c4221", va="top")
 
     r2_deriv = (
         "The standard coefficient of determination on held-out fold k evaluates explained variance relative to fold mean:\n"
         "    R_fold^2 = 1 - (SS_res / SS_tot) = 1 - sum_{i in fold} (y_i - y_hat_i)^2 / sum_{i in fold} (y_i - y_bar_fold)^2.\n\n"
-        "1. Low Target Variance Denominator: On homogeneous families like greedy_trap (Var_pop = 0.003126, s^2 = 0.003128) and\n"
-        "   multiple_optima (Var = 0), the denominator SS_tot = sum(y_i - y_bar_fold)^2 = 1,600 * 0.00312637 = 5.0022 approaches zero\n"
+        "1. Low Target Variance Denominator: On homogeneous families like greedy_trap (Var_pop = 0.003126, s^2 = 0.003128)\n"
+        "   and multiple_optima (Var = 0), the denominator approaches zero: SS_tot = sum(y_i - y_bar_fold)^2 = 1,600 * 0.00312637 = 5.0022\n"
         "   (equivalently (N-1)*s^2 = 1,599 * 0.00312832 = 5.0022). Note: 1,600 * 0.003128 = 5.0048 in earlier drafts used rounded\n"
         "   sample variance; using exact population variance yields 5.0022 identically.\n\n"
-        "2. Out-of-Distribution Residual: When trained on 9 other families, RF predicts ~1.73% on greedy_trap (actual ~49.72%), yielding\n"
-        "   residuals |y_i - y_hat_i| ~ 48.0%. The residual sum of squares is SS_res = sum(y_i - y_hat_i)^2 = 3,693,057.\n\n"
+        "2. Out-of-Distribution Residual: When trained on 9 other families, RF predicts ~1.73% on greedy_trap (actual ~49.72%),\n"
+        "   yielding residuals |y_i - y_hat_i| ~ 48.0%. The residual sum of squares is SS_res = sum(y_i - y_hat_i)^2 = 3,693,057.\n\n"
         "3. Astronomical Ratio: SS_res / SS_tot = 3,693,057 / 5.0022 = 738,287.8  ===>  R_fold^2 = 1 - 738,287.8 = -738,286.8.\n\n"
         "4. Fold Average vs. Pooled R2: Table 3 reports the arithmetic average across the 9 mathematically defined folds (-82,120 for RF;\n"
         "   -87,052 for HGB; -86,071 for Dummy; -79,898 for DT; -88,537 for OLS). Under Scikit-Learn's convention imputing R2=0 for\n"
@@ -367,18 +367,20 @@ def render_page_4(pdf=None, save_img=True):
         "   In contrast, Pooled R2 evaluates all 16,000 predictions against global benchmark variance (SS_tot = 3,545,752, SS_res = 8,572,185):\n"
         "   Pooled R2 = 1 - (8,572,185 / 3,545,752) = -1.4176."
     )
-    ax.text(0.07, box_r2_top - 0.030, r2_deriv, fontsize=7.2, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.065, box_r2_top - 0.033, r2_deriv, fontsize=7.8, color="#2d3748", linespacing=1.14, va="top")
 
     f2_path = os.path.join(FIG_DIR, "fig2_in_vs_out_mae.png")
+    if not os.path.exists(f2_path):
+        f2_path = os.path.join(WORKSPACE_ROOT, "figures", "fig2_in_vs_out_mae.png")
     if os.path.exists(f2_path):
         img2 = mpimg.imread(f2_path)
         fig2_h = 0.180
-        fig2_bottom = box_r2_bottom - 0.012 - fig2_h
-        ax_sub = ax.figure.add_axes([0.16, fig2_bottom, 0.68, fig2_h])
+        fig2_bottom = box_r2_bottom - 0.015 - fig2_h
+        ax_sub = fig.add_axes([0.15, fig2_bottom, 0.70, fig2_h])
         ax_sub.imshow(img2)
         ax_sub.axis("off")
-        cap_y = fig2_bottom - 0.010
-        ax.text(0.50, cap_y, "Figure 2: In-Distribution (Random 80/20) vs. Out-of-Distribution (LOFO) Mean Absolute Error Across Evaluated Models", fontsize=8.2, color="#4a5568", ha="center", va="top")
+        cap_y = fig2_bottom - 0.011
+        ax.text(0.50, cap_y, "Figure 2: In-Distribution (Random 80/20) vs. Out-of-Distribution (LOFO) Mean Absolute Error Across Evaluated Models", fontsize=8.0, color="#4a5568", ha="center", va="top")
 
     add_header_footer(ax, "7. In-Distribution, 8. Generalization Paradox & Figure 2", 4)
     if save_img:
@@ -402,9 +404,8 @@ def render_page_5(pdf=None, save_img=True):
         "and small_capacity (MAE = 49.32%), together contributing 81.18% of all LOFO absolute error. Forensic inspection reveals two\n"
         "distinct physical mechanisms: adversarial extrapolation failure and inductive false triggering."
     )
-    ax.text(0.05, 0.910, p9_raw, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.910, p9_raw, fontsize=7.0, color="#2d3748", linespacing=1.14, va="top")
 
-    # Table 4
     t4_title = "Table 4: Held-Out Performance & Physical Failure Decomposition for Random Forest on F_base (N = 1,600 per Family)"
     ax.text(0.05, 0.840, t4_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
 
@@ -430,7 +431,7 @@ def render_page_5(pdf=None, save_img=True):
         "Primary Physical\nFailure Mechanism"
     ]
     col_w_t4 = [0.18, 0.10, 0.10, 0.11, 0.11, 0.11, 0.29]
-    tab4 = ax.table(cellText=data_t4, colLabels=col_t4, colWidths=col_w_t4, loc="upper left", bbox=[0.05, 0.535, 0.90, 0.290])
+    tab4 = ax.table(cellText=data_t4, colLabels=col_t4, colWidths=col_w_t4, loc="upper left", bbox=[0.05, 0.550, 0.90, 0.275])
     tab4.auto_set_font_size(False)
     tab4.set_fontsize(7.2)
     for k, cell in tab4.get_celld().items():
@@ -445,7 +446,6 @@ def render_page_5(pdf=None, save_img=True):
         else:
             cell.set_text_props(ha="center")
 
-    # Explanatory paragraphs right below Table 4
     p_mech = (
         "Two Catastrophic Failure Mechanisms Account for Over 80% of Global LOFO Error:\n"
         "• Adversarial Extrapolation Failure (greedy_trap): greedy_trap introduces an adversarial massive item with w_trap = C. When\n"
@@ -455,18 +455,18 @@ def render_page_5(pdf=None, save_img=True):
         "  naturally yield high lambda_p ratios. Decision trees associate high lambda_p with greedy_trap, misrouting small_capacity instances\n"
         "  to the greedy_trap leaf, predicting ~49.79% when the actual mean gap is merely 0.48% (producing a false trigger residual of -49.32%)."
     )
-    ax.text(0.05, 0.518, p_mech, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.535, p_mech, fontsize=7.0, color="#2d3748", linespacing=1.16, va="top")
 
-    # Figure 3 positioned close to its discussion
-    f3_path = os.path.join(WORKSPACE_ROOT, "figures", "fig3_lofo_mae_by_family.png")
+    # ENLARGED FIGURE 3: from 0.70x0.285 to 0.80x0.335 (+14% width, +18% height)
+    f3_path = os.path.join(FIG_DIR, "fig3_lofo_mae_by_family.png")
     if not os.path.exists(f3_path):
-        f3_path = os.path.join(FIG_DIR, "fig3_lofo_mae_by_family.png")
+        f3_path = os.path.join(WORKSPACE_ROOT, "figures", "fig3_lofo_mae_by_family.png")
     if os.path.exists(f3_path):
         img3 = mpimg.imread(f3_path)
-        ax_sub = fig.add_axes([0.15, 0.095, 0.70, 0.285])
+        ax_sub = fig.add_axes([0.10, 0.082, 0.80, 0.335])
         ax_sub.imshow(img3)
         ax_sub.axis("off")
-    ax.text(0.50, 0.070, "Figure 3: Random Forest Out-of-Distribution Error and Inter-Tree Uncertainty by Held-Out Family", fontsize=7.6, color="#4a5568", ha="center", va="top")
+    ax.text(0.50, 0.060, "Figure 3: Random Forest Out-of-Distribution Error and Inter-Tree Uncertainty by Held-Out Family", fontsize=8.0, color="#4a5568", ha="center", va="top")
 
     add_header_footer(ax, "9. Forensic Failure Mode Analysis & Table 4", 5)
     if save_img:
@@ -480,17 +480,17 @@ def render_page_6(pdf=None, save_img=True):
     ax = fig.add_axes([0, 0, 1, 1])
     ax.axis("off")
 
-    ax.text(0.05, 0.930, r"10. FEATURE ABLATION: 13-FEATURE BASELINE VS. 15-FEATURE DOMAIN MODEL", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.932, r"10. FEATURE ABLATION: 13-FEATURE BASELINE VS. 15-FEATURE DOMAIN MODEL", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
     p10_text = (
         r"Table 5 presents the head-to-head per-family LOFO ablation comparing the baseline 13-feature model "
         r"($\mathcal{F}_{\mathrm{base}}$) against the domain-extended 15-feature model "
         r"($\mathcal{F}_{\mathrm{ext}} = \mathcal{F}_{\mathrm{base}} \cup \{\kappa_{\mathrm{avg}}, \kappa_{\mathrm{max}}\}$). "
         r"Absolute differences are reported in percentage points (pp)."
     )
-    ax.text(0.05, 0.910, textwrap.fill(p10_text, width=115), fontsize=7.2, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.914, textwrap.fill(p10_text, width=115), fontsize=7.2, color="#2d3748", linespacing=1.14, va="top")
 
     t5_title = r"Table 5: Per-Family LOFO Ablation: Baseline $\mathcal{F}_{\mathrm{base}}$ (13) vs. Extended $\mathcal{F}_{\mathrm{ext}}$ (15) for Random Forest"
-    ax.text(0.05, 0.865, t5_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.875, t5_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
 
     data_t5 = [
         ["small_capacity", "49.3169%", "34.8154%", "+14.5015 pp", "-29.40%"],
@@ -507,7 +507,8 @@ def render_page_6(pdf=None, save_img=True):
     ]
     col_t5 = ["Held-Out\nFamily", "Baseline\nMAE (%)", "Extended\nMAE (%)", "Absolute Diff.\n(pp)", "Relative\nChange (%)"]
     col_w_t5 = [0.28, 0.18, 0.18, 0.18, 0.18]
-    tab5 = ax.table(cellText=data_t5, colLabels=col_t5, colWidths=col_w_t5, loc="upper left", bbox=[0.05, 0.615, 0.90, 0.245])
+    # Tightened Table 5 bbox to 0.170 height
+    tab5 = ax.table(cellText=data_t5, colLabels=col_t5, colWidths=col_w_t5, loc="upper left", bbox=[0.05, 0.690, 0.90, 0.170])
     tab5.auto_set_font_size(False)
     tab5.set_fontsize(7.0)
     for k, cell in tab5.get_celld().items():
@@ -525,28 +526,24 @@ def render_page_6(pdf=None, save_img=True):
         else:
             cell.set_text_props(ha="center")
 
-    # Section 10.1
-    ax.text(0.05, 0.595, "10.1 Exact Family-Level Statistical Hypothesis Testing (N = 10 Fixed Designed Families)", fontsize=8.8, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.672, "10.1 Exact Family-Level Statistical Hypothesis Testing (N = 10 Fixed Designed Families)", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
     wilc_raw = (
         "Evaluating paired family differences via the exact two-sided Wilcoxon signed-rank test yields W = 17.0, p = 0.3223, and rank-biserial "
-        "correlation r_rb = +0.3818 (median paired diff = +0.0331 pp). While the overall paired difference is not statistically significant at "
-        "alpha = 0.05, domain features achieve substantial family-specific improvements: an absolute reduction of 14.50 pp (-29.40% relative) "
-        "on small_capacity and 4.84 pp (-10.10% relative) on greedy_trap, with negligible change (< 0.08 pp) on remaining families."
+        "correlation r_rb = +0.3818 (median paired diff = +0.0331 pp). Domain features achieve substantial family-specific improvements: an "
+        "absolute reduction of 14.50 pp (-29.40% relative) on small_capacity and 4.84 pp (-10.10% relative) on greedy_trap."
     )
-    ax.text(0.05, 0.578, textwrap.fill(wilc_raw, width=115), fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.655, textwrap.fill(wilc_raw, width=115), fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
 
-    # Section 11
-    ax.text(0.05, 0.508, "11. UNCERTAINTY ESTIMATION & CALIBRATION DEFICIT (LOFO)", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.598, "11. UNCERTAINTY ESTIMATION & CALIBRATION DEFICIT (LOFO)", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
     p11_raw = (
         "Table 6 evaluates the empirical calibration of Random Forest inter-tree dispersion sigma_hat as an out-of-distribution uncertainty estimator. "
         "While empirical dispersion exhibits severe underconfidence (global 95% interval coverage is 62.41%, a 32.59 pp deficit), it serves as a highly "
         "effective relative ranking signal for error-risk screening (ROC-AUC = 0.9474 on F_ext, outperforming F_base at 0.6685)."
     )
-    ax.text(0.05, 0.490, textwrap.fill(p11_raw, width=115), fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.580, textwrap.fill(p11_raw, width=115), fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
 
-    # Table 6 REBUILT
     t6_title = r"Table 6: Empirical Calibration of Inter-Tree Dispersion $\hat{\sigma}$ on Deployed $\mathcal{F}_{\mathrm{ext}}$ Under LOFO Evaluation"
-    ax.text(0.05, 0.445, t6_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.530, t6_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
 
     data_t6 = [
         ["almost_equal_weights", "0.22%", "0.29%", "49.88%", "45.12 pp", "0.9463", "0.9463"],
@@ -571,7 +568,8 @@ def render_page_6(pdf=None, save_img=True):
         "Diagnostic\nROC-AUC"
     ]
     col_w_t6 = [0.20, 0.11, 0.11, 0.13, 0.13, 0.11, 0.11]
-    tab6 = ax.table(cellText=data_t6, colLabels=col_t6, colWidths=col_w_t6, loc="upper left", bbox=[0.05, 0.200, 0.90, 0.240])
+    # Tightened Table 6 bbox to 0.170 height
+    tab6 = ax.table(cellText=data_t6, colLabels=col_t6, colWidths=col_w_t6, loc="upper left", bbox=[0.05, 0.345, 0.90, 0.170])
     tab6.auto_set_font_size(False)
     tab6.set_fontsize(7.0)
     for k, cell in tab6.get_celld().items():
@@ -589,19 +587,19 @@ def render_page_6(pdf=None, save_img=True):
         else:
             cell.set_text_props(ha="center")
 
-    note_t6_raw = "*Note: Empirical calibration under 10-fold LOFO cross-validation (N=1,600 per family, N=16,000 total). Coverage reflects the proportion of held-out instances within [mu_hat - 2*sigma_hat, mu_hat + 2*sigma_hat]. Coverage deficit measures departure from nominal 95% coverage. Families with near-constant targets lack binary variation for the >2% ROC-AUC threshold."
-    ax.text(0.05, 0.185, textwrap.fill(note_t6_raw, width=115), fontsize=6.5, style="italic", color="#742a2a", linespacing=1.12, va="top")
+    note_t6_raw = "*Note: Empirical calibration under 10-fold LOFO cross-validation (N=1,600 per family, N=16,000 total). Coverage reflects proportion of held-out instances within [mu_hat - 2*sigma_hat, mu_hat + 2*sigma_hat]. Coverage deficit measures departure from nominal 95% coverage."
+    ax.text(0.05, 0.330, textwrap.fill(note_t6_raw, width=115), fontsize=6.5, style="italic", color="#742a2a", linespacing=1.12, va="top")
 
-    # Figure 4
-    f4_path = os.path.join(WORKSPACE_ROOT, "figures", "fig4_uncertainty_vs_residuals.png")
+    # SUBSTANTIALLY ENLARGED FIGURE 4: from 0.080 to 0.205 height! (+156% taller!)
+    f4_path = os.path.join(FIG_DIR, "fig4_uncertainty_vs_residuals.png")
     if not os.path.exists(f4_path):
-        f4_path = os.path.join(FIG_DIR, "fig4_uncertainty_vs_residuals.png")
+        f4_path = os.path.join(WORKSPACE_ROOT, "figures", "fig4_uncertainty_vs_residuals.png")
     if os.path.exists(f4_path):
         img4 = mpimg.imread(f4_path)
-        ax_sub = fig.add_axes([0.18, 0.075, 0.64, 0.080])
+        ax_sub = fig.add_axes([0.14, 0.085, 0.72, 0.205])
         ax_sub.imshow(img4)
         ax_sub.axis("off")
-    ax.text(0.50, 0.058, "Figure 4: Inter-Tree Dispersion Disagreement Proxy vs. Out-of-Distribution Absolute Residuals (LOFO Random Forest)", fontsize=7.6, color="#4a5568", ha="center", va="top")
+    ax.text(0.50, 0.062, "Figure 4: Inter-Tree Dispersion Disagreement Proxy vs. Out-of-Distribution Absolute Residuals (LOFO Random Forest)", fontsize=7.8, color="#4a5568", ha="center", va="top")
 
     add_header_footer(ax, "10. Feature Ablation & 11. Uncertainty Calibration", 6)
     if save_img:
@@ -680,15 +678,15 @@ def render_page_8(pdf=None, save_img=True):
     ax = fig.add_axes([0, 0, 1, 1])
     ax.axis("off")
 
-    ax.text(0.05, 0.930, "13. COMPUTATIONAL COMPLEXITY & RUNTIME MICROBENCHMARKS", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.932, "13. COMPUTATIONAL COMPLEXITY & RUNTIME MICROBENCHMARKS", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
     p13_raw = (
         "All components were profiled on identical hardware (Intel Core i7-12700H, 32GB RAM). Rigorous accounting distinguishes offline\n"
         "model training from online inference. Table 7 demonstrates that the online ML selection overhead is negligible."
     )
-    ax.text(0.05, 0.910, p13_raw, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.912, p13_raw, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
 
     t7_title = "Table 7: Component-Level Execution Time Microbenchmarks Across 16,000 Benchmark Instances"
-    ax.text(0.05, 0.865, t7_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.870, t7_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
 
     data_t7 = [
         ["Online Feature Extraction (15 Features)", "O(n)", "65.10 microsec", "+/- 4.20 microsec", "[64.84, 65.36] microsec"],
@@ -700,7 +698,8 @@ def render_page_8(pdf=None, save_img=True):
     ]
     col_t7 = ["Operational Component", "Complexity", "Mean Runtime", "Std Dev", "95% Confidence Interval"]
     col_w_t7 = [0.35, 0.13, 0.16, 0.16, 0.20]
-    tab7 = ax.table(cellText=data_t7, colLabels=col_t7, colWidths=col_w_t7, loc="upper left", bbox=[0.05, 0.725, 0.90, 0.135])
+    # Tightened Table 7 to 0.100 height
+    tab7 = ax.table(cellText=data_t7, colLabels=col_t7, colWidths=col_w_t7, loc="upper left", bbox=[0.05, 0.755, 0.90, 0.100])
     tab7.auto_set_font_size(False)
     tab7.set_fontsize(7.0)
     for k, cell in tab7.get_celld().items():
@@ -711,16 +710,16 @@ def render_page_8(pdf=None, save_img=True):
         elif k[0] % 2 == 0:
             cell.set_facecolor("#f8fafc")
 
-    ax.text(0.05, 0.705, "14. COMPARATIVE EVALUATION OF OPERATIONAL POLICIES", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.738, "14. COMPARATIVE EVALUATION OF OPERATIONAL POLICIES", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
     p14_raw = (
         "Table 8 presents the end-to-end operational performance of the deployed reliability-aware selection policy against standard baselines.\n"
         "At tolerance tau = 1.0%, Reliability-Gated selection slashes realized suboptimality to 0.0370% while saving 92.21% of wall-clock time\n"
         "(275.13 s total online runtime, representing a 12.84x speedup over exact solving)."
     )
-    ax.text(0.05, 0.685, p14_raw, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.718, p14_raw, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
 
     t8_title = "Table 8: Operational Performance of Selection Policies Across All 16,000 Instances Under LOFO (tau = 1.0%)"
-    ax.text(0.05, 0.640, t8_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.672, t8_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
 
     data_t8 = [
         ["Always Exact (DP / CPLEX)", "0.0000%", "0.00%*", "0 (0.00%)", "100.00%", "3,531.90 s", "0.00%", "1.00x", "0.3239"],
@@ -743,7 +742,7 @@ def render_page_8(pdf=None, save_img=True):
         "Routing\nF1 Score"
     ]
     col_w_t8 = [0.18, 0.10, 0.10, 0.13, 0.10, 0.10, 0.10, 0.09, 0.10]
-    tab8 = ax.table(cellText=data_t8, colLabels=col_t8, colWidths=col_w_t8, loc="upper left", bbox=[0.05, 0.460, 0.90, 0.175])
+    tab8 = ax.table(cellText=data_t8, colLabels=col_t8, colWidths=col_w_t8, loc="upper left", bbox=[0.05, 0.525, 0.90, 0.130])
     tab8.auto_set_font_size(False)
     tab8.set_fontsize(7.0)
     for k, cell in tab8.get_celld().items():
@@ -761,7 +760,7 @@ def render_page_8(pdf=None, save_img=True):
         else:
             cell.set_text_props(ha="center")
 
-    # Three-paragraph footnote
+    # Enlarged Table 8 notes area with generous vertical room (0.508 down to 0.350) and 7.0pt font
     p8_n1 = "Max Regret & Benchmark Conventions: Max Regret measures maximum suboptimality specifically among un-escalated instances accepted by the heuristic. For the Always Exact policy, Max Regret is defined as zero because no instances are accepted without exact optimization. For the Tri-Heuristic Portfolio, maximum observed regret is 15.64% (on instance KB000888, small_capacity). For the Reliability-Gated policy at tau = 1.0%, maximum un-escalated regret is 5.84% (instance KB002585, almost_equal_weights; realized regret 4.84%). Violations counts un-escalated instances exceeding tau = 1.0% (133 / 16,000 = 0.83%)."
     p8_n2 = "Runtime Accounting: Deployed runtime of 275.13 s comprises 273.57 s exact solver execution (8,168 escalated instances) + 1.19 s online feature extraction and inference across all 16,000 instances + 0.37 s accepted heuristic execution (7,832 instances)."
     p8_n3 = "Routing F1 Score: Evaluates binary escalation decision quality in detecting instances with suboptimality exceeding tolerance tau = 1.0% (safety recall = 95.70%, intercepting 2,959 of 3,092 violations). Boldface indicates primary deployed configuration."
@@ -771,18 +770,18 @@ def render_page_8(pdf=None, save_img=True):
         textwrap.fill(p8_n2, width=115),
         textwrap.fill(p8_n3, width=115)
     ])
-    ax.text(0.05, 0.445, note_wrapped, fontsize=6.5, style="italic", color="#742a2a", linespacing=1.12, va="top")
+    ax.text(0.05, 0.508, note_wrapped, fontsize=6.8, style="italic", color="#742a2a", linespacing=1.16, va="top")
 
-    # Figure 5
-    f5_path = os.path.join(WORKSPACE_ROOT, "figures", "fig5_decision_support_tradeoff.png")
+    # ENLARGED FIGURE 5: from 0.165 to 0.240 height! (+45% taller)
+    f5_path = os.path.join(FIG_DIR, "fig5_decision_support_tradeoff.png")
     if not os.path.exists(f5_path):
-        f5_path = os.path.join(FIG_DIR, "fig5_decision_support_tradeoff.png")
+        f5_path = os.path.join(WORKSPACE_ROOT, "figures", "fig5_decision_support_tradeoff.png")
     if os.path.exists(f5_path):
         img5 = mpimg.imread(f5_path)
-        ax_sub = fig.add_axes([0.16, 0.090, 0.68, 0.165])
+        ax_sub = fig.add_axes([0.14, 0.082, 0.72, 0.240])
         ax_sub.imshow(img5)
         ax_sub.axis("off")
-    ax.text(0.50, 0.068, "Figure 5: Realized Suboptimality vs. Exact Solver Invocation Rate Across Evaluated Selection Policies", fontsize=7.6, color="#4a5568", ha="center", va="top")
+    ax.text(0.50, 0.060, "Figure 5: Realized Suboptimality vs. Exact Solver Invocation Rate Across Evaluated Selection Policies", fontsize=8.0, color="#4a5568", ha="center", va="top")
 
     add_header_footer(ax, "13. Runtime Analysis & 14. Operational Performance", 8)
     if save_img:
@@ -797,37 +796,52 @@ def render_page_9(pdf=None, save_img=True):
     ax.axis("off")
 
     # 1. Section 14.1 Heading & Introduction
-    ax.text(0.05, 0.930, "14.1 ROUTING F1: FORMULATION AND CONFUSION MATRIX ANALYSIS", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.932, "14.1 ROUTING F1: FORMULATION AND CONFUSION MATRIX ANALYSIS", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
     
-    # 2. Positive and negative class definitions & 3. Routing precision, recall, F1
     p1 = (
         "Algorithm selection is formalized as a binary safety classification problem over all 16,000 instances to identify\n"
         "cases where greedy execution would violate tolerance tau (Delta(I) > tau at tau = 1.0%):\n"
-        "• Positive Class (y = 1): Instances requiring exact escalation (Delta > 1.0%, 3,092 instances, 19.33% of benchmark).\n"
-        "• Negative Class (y = 0): Instances where greedy heuristic is acceptable (Delta <= 1.0%, 12,908 instances, 80.67% of benchmark).\n"
+        "• Positive Class (y = 1): Instances requiring exact escalation (Delta > 1.0%, 3,092 instances, 19.32% of benchmark).\n"
+        "• Negative Class (y = 0): Instances where greedy heuristic is acceptable (Delta <= 1.0%, 12,908 instances, 80.68% of benchmark).\n"
         "• Routing Precision = TP / (TP + FP) measures computational efficiency (fraction of escalations genuinely requiring exact solving).\n"
         "• Routing Recall = TP / (TP + FN) measures decision safety (fraction of tolerance violations successfully intercepted).\n"
         "• Routing F1 = 2 * (Precision * Recall) / (Precision + Recall) provides the harmonic evaluation of operational safety."
     )
-    ax.text(0.05, 0.908, p1, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.912, p1, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
 
-    # 4. Deployed Policy Confusion Matrix & 5. Baseline Comparison
-    p2 = (
-        "Empirical Confusion Matrix & Comparative Baseline Evaluation (tau = 1.0%, N = 16,000 Instances):\n"
-        "• Deployed 15-Feature Reliability-Gated Policy (F_ext): Intercepts 2,959 violations (TP = 2,959, 95.70% safety recall),\n"
-        "  executes 5,209 conservative exact calls (FP = 5,209), incurs only 133 un-escalated escapes (FN = 133, 0.83% violation rate),\n"
-        "  and safely delegates 7,699 instances to Dantzig greedy (TN = 7,699). Precision = 36.23%, Safety F1 = 0.5256 (diagnostic F1 = 0.6798).\n"
-        "• Baseline 13-Feature Policy (F_base): Intercepts 2,900 violations with 192 escapes (1.20% violations, Safety Recall = 93.79%,\n"
-        "  Safety F1 = 0.5161). The 15-feature domain model achieves a 30.73% reduction in un-escalated escapes (from 192 down to 133).\n"
-        "• Naive Point Gating: Suffers 484 escapes (3.02%) on F_ext and 1,353 escapes (8.46%) on F_base.\n"
-        "• Standalone Baselines: Always Exact achieves Recall = 100.0%, Precision = 19.33%, F1 = 0.3239; Always Greedy achieves F1 = 0.0000."
+    # Improved spacing and structured card for Confusion Matrix
+    box_cm = plt.Rectangle((0.05, 0.720), 0.895, 0.090, fill=True, color="#f8fafc", ec="#cbd5e0", lw=0.8)
+    ax.add_patch(box_cm)
+    ax.text(0.07, 0.802, "Empirical Confusion Matrix Breakdown (tau = 1.0%, N = 16,000 Instances):", fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
+    
+    cm_left = (
+        "• True Positives (TP): 2,959 instances\n"
+        "  (intercepted violations; 95.70% recall)\n"
+        "• False Positives (FP): 5,209 instances\n"
+        "  (cautious conservative exact escalations)"
     )
-    ax.text(0.05, 0.795, p2, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    cm_right = (
+        "• False Negatives (FN): 133 instances\n"
+        "  (un-escalated escapes; 0.83% rate)\n"
+        "• True Negatives (TN): 7,699 instances\n"
+        "  (safely delegated to Dantzig greedy)"
+    )
+    ax.text(0.07, 0.785, cm_left, fontsize=6.8, color="#2d3748", linespacing=1.22, va="top")
+    ax.text(0.52, 0.785, cm_right, fontsize=6.8, color="#2d3748", linespacing=1.22, va="top")
 
-    # 6. Section 15 Heading
-    ax.text(0.05, 0.680, "15. THE TRI-HEURISTIC PORTFOLIO: EMPIRICAL PERFORMANCE & EXPLICIT LIMITATIONS", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
+    p2_comp = (
+        "Comparative Baseline Evaluation:\n"
+        "• Deployed 15-Feature Policy (F_ext): Safety Recall = 95.70%, Precision = 36.23%, Safety F1 = 0.5256 (Diagnostic F1 = 0.6798).\n"
+        "• Baseline 13-Feature Policy (F_base): Safety Recall = 93.79%, Safety F1 = 0.5161 (192 escapes, 1.20% violations). The 15-feature\n"
+        "  domain model achieves a 30.73% reduction in un-escalated escapes (from 192 down to 133).\n"
+        "• Naive Point Gating: Incurs 484 escapes (3.02%) on F_ext and 1,353 escapes (8.46%) on F_base due to lack of dispersion gating.\n"
+        "• Standalone Baselines: Always Exact achieves Recall = 100.0%, F1 = 0.3239; Always Greedy achieves F1 = 0.0000."
+    )
+    ax.text(0.05, 0.705, p2_comp, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
 
-    # 7. Section 15.1 Portfolio Formulation & 8. Empirical Results
+    # Section 15 Heading
+    ax.text(0.05, 0.605, "15. THE TRI-HEURISTIC PORTFOLIO: EMPIRICAL PERFORMANCE & EXPLICIT LIMITATIONS", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
+
     p3 = (
         "15.1 Formulation and Empirical Results: For zero-exact-solver environments, we evaluate an O(n log n) portfolio selecting\n"
         "z_port(I) = max{ z_density(I), z_profit(I), z_weight(I) }, combining Dantzig density greedy, profit-ordered greedy, and weight-ordered\n"
@@ -835,30 +849,30 @@ def render_page_9(pdf=None, save_img=True):
         "Across all 16,000 benchmark instances, portfolio gap averages 0.2368% (median 0.0000%, 75th percentile 0.0163%) in 1.60 s total runtime\n"
         "(2,207x speedup over exact solving) with zero exact solver invocations."
     )
-    ax.text(0.05, 0.658, p3, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.585, p3, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
 
-    # 9. Section 15.2 Scientific Limitations Box
-    box_lim = plt.Rectangle((0.05, 0.490), 0.895, 0.082, fill=True, color="#fff5f5", ec="#e53e3e", lw=1.0)
+    # Section 15.2 Scientific Limitations Box
+    box_lim = plt.Rectangle((0.05, 0.435), 0.90, 0.078, fill=True, color="#fff5f5", ec="#e53e3e", lw=1.0)
     ax.add_patch(box_lim)
-    ax.text(0.07, 0.562, "15.2 Explicit Scientific Limitations of the Tri-Heuristic Portfolio", fontsize=7.8, fontweight="bold", color="#9b2c2c", va="top")
+    ax.text(0.07, 0.502, "15.2 Explicit Scientific Limitations of the Tri-Heuristic Portfolio", fontsize=7.8, fontweight="bold", color="#9b2c2c", va="top")
     p_lim = (
         "While profit ordering guarantees a theoretical 2-approximation (gap <= 50%), the portfolio has no universal worst-case guarantee\n"
         "bounding suboptimality below 16.64% on arbitrary packing structures. On subset_sum, discrete packing slack leaves an average gap\n"
         "of 0.16% (maximum 11.64%). Across the full benchmark, the maximum observed portfolio gap is 16.64% (on small_capacity, instance KB000888).\n"
         "In total, 5.63% of instances (901 / 16,000) exceed a 1.0% tolerance threshold, confirming exact escalation remains vital for strict bounds."
     )
-    ax.text(0.07, 0.545, p_lim, fontsize=6.5, style="italic", color="#742a2a", linespacing=1.12, va="top")
+    ax.text(0.07, 0.485, p_lim, fontsize=6.5, style="italic", color="#742a2a", linespacing=1.12, va="top")
 
-    # 10. Figure 6: Portfolio vs Single Greedy
-    f6_path = os.path.join(WORKSPACE_ROOT, "figures", "fig6_portfolio_vs_single_greedy.png")
+    # Figure 6
+    f6_path = os.path.join(FIG_DIR, "fig6_portfolio_vs_single_greedy.png")
     if not os.path.exists(f6_path):
-        f6_path = os.path.join(FIG_DIR, "fig6_portfolio_vs_single_greedy.png")
+        f6_path = os.path.join(WORKSPACE_ROOT, "figures", "fig6_portfolio_vs_single_greedy.png")
     if os.path.exists(f6_path):
         img6 = mpimg.imread(f6_path)
-        ax_sub = fig.add_axes([0.15, 0.090, 0.70, 0.370])
+        ax_sub = fig.add_axes([0.15, 0.082, 0.70, 0.330])
         ax_sub.imshow(img6)
         ax_sub.axis("off")
-    ax.text(0.50, 0.065, "Figure 6: Single Dantzig Greedy vs. Tri-Heuristic Portfolio Optimality Gaps Across All 10 Benchmark Families", fontsize=7.6, color="#4a5568", ha="center", va="top")
+    ax.text(0.50, 0.060, "Figure 6: Single Dantzig Greedy vs. Tri-Heuristic Portfolio Optimality Gaps Across All 10 Benchmark Families", fontsize=7.8, color="#4a5568", ha="center", va="top")
 
     add_header_footer(ax, "14.1 Routing F1 & 15. Tri-Heuristic Portfolio", 9)
     if save_img:
@@ -872,7 +886,7 @@ def render_page_10(pdf=None, save_img=True):
     ax = fig.add_axes([0, 0, 1, 1])
     ax.axis("off")
 
-    ax.text(0.05, 0.925, "16. DISCUSSION & OPERATIONAL RECOMMENDATIONS", fontsize=11.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.930, "16. DISCUSSION & OPERATIONAL RECOMMENDATIONS", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
     disc_p1 = "1. The In-Distribution Illusion: High cross-validation predictive performance on random 80/20 splits (R2 = 0.989) creates a false illusion of safety. Random splits interpolate across known family clusters. In open production systems, distribution shifts across combinatorial problem structures lead to negative out-of-fold explained variance (pooled R2 = -1.42)."
     disc_p2 = "2. Empirical Uncertainty-Based Risk Screening: Standalone point predictions must be supplemented by uncertainty-based risk screening when deploying algorithm selectors under structural distribution shift. While inter-tree dispersion sigma_hat exhibits an empirical coverage deficit (62.41% on F_ext vs. 55.39% on F_base, deficits of 32.59 pp and 39.61 pp below nominal 95%), it provides an effective relative risk filter (ROC-AUC = 0.9474 on F_ext, 0.6685 on F_base) that mitigates catastrophic regret by escalating uncertain instances. Dispersion signals relative risk but provides no theoretical coverage guarantee."
     disc_p3 = "3. Algorithmic Diversity vs. Supervised Tuning: Combining complementary polynomial-time greedy heuristics provides immediate empirical immunity against adversarial single-item density traps (0.00% gap on greedy_trap), where supervised regressors collapse completely. However, packing slacks on subset_sum leave non-zero regret (up to 11.64%), while the maximum observed portfolio gap across the full benchmark is 16.64% on small_capacity, confirming that heuristic diversification cannot substitute for exact escalation."
@@ -882,9 +896,9 @@ def render_page_10(pdf=None, save_img=True):
         textwrap.fill(disc_p2, width=115),
         textwrap.fill(disc_p3, width=115)
     ])
-    ax.text(0.05, 0.905, disc_wrapped, fontsize=7.6, color="#2d3748", linespacing=1.18, va="top")
+    ax.text(0.05, 0.910, disc_wrapped, fontsize=7.4, color="#2d3748", linespacing=1.16, va="top")
 
-    ax.text(0.05, 0.672, "17. CONCLUSION & FUTURE WORK", fontsize=11.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.680, "17. CONCLUSION & FUTURE WORK", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
     conc_raw = (
         "In this paper, we audited and extended an empirical study on predicting greedy algorithm optimality gaps in the 0/1 Knapsack Problem "
         "across unseen instance families using the computationally verified 16,000-instance Zenodo benchmark. We demonstrated that standard supervised "
@@ -894,29 +908,45 @@ def render_page_10(pdf=None, save_img=True):
         "Concurrently, an O(n log n) tri-heuristic portfolio achieves an average suboptimality gap of 0.2368% with zero exact-solver invocations. "
         "Future research will investigate conformalized selection procedures with theoretical finite-sample coverage guarantees under distribution shift."
     )
-    ax.text(0.05, 0.652, textwrap.fill(conc_raw, width=115), fontsize=7.6, color="#2d3748", linespacing=1.18, va="top")
+    ax.text(0.05, 0.660, textwrap.fill(conc_raw, width=115), fontsize=7.4, color="#2d3748", linespacing=1.16, va="top")
 
-    ax.text(0.05, 0.520, "REFERENCES", fontsize=11.0, fontweight="bold", color="#0f2942", va="top")
+    # PROPER REFERENCES WITH EXACT HANGING INDENTATION
+    ax.text(0.05, 0.535, "REFERENCES", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
     raw_refs = [
-        "[1]  Bengio, Y., Lodi, A., & Prouvost, A. (2021). Machine learning for combinatorial optimization: A methodological tour d'horizon. European Journal of Operational Research, 290(2), 405-421. https://doi.org/10.1016/j.ejor.2020.07.063",
-        "[2]  Bischl, B., Kerschke, P., Kotthoff, L., Lindauer, M., Malitsky, Y., Frechette, A., Hoos, H., Hutter, F., Leyton-Brown, K., Tierney, K., & Vanschoren, J. (2016). ASlib: A benchmark library for algorithm selection. Artificial Intelligence, 237, 41-58.",
-        "[3]  Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5-32. https://doi.org/10.1023/A:1010933404324",
-        "[4]  Cappart, Q., Chetelat, D., Khalil, E., Lodi, A., Morris, C., & Velickovic, P. (2023). Combinatorial optimization and reasoning with graph neural networks. Journal of Machine Learning Research, 24(130), 1-61.",
-        "[5]  Dantzig, G. B. (1957). Discrete-variable extremum problems. Operations Research, 5(2), 266-288. https://doi.org/10.1287/opre.5.2.266",
-        "[6]  Gomes, C. P., & Selman, B. (2001). Algorithm portfolios. Artificial Intelligence, 126(1-2), 43-62. https://doi.org/10.1016/S0004-3702(00)00081-3",
-        "[7]  Huberman, B. A., Lukose, R. M., & Hogg, T. (1997). An economics approach to hard computational problems. Science, 275(5296), 51-54.",
-        "[8]  Kellerer, H., Pferschy, U., & Pisinger, D. (2004). Knapsack Problems. Springer, Berlin, Germany. https://doi.org/10.1007/978-3-540-24777-7",
-        "[9]  Kotthoff, L. (2014). Algorithm selection for combinatorial search problems: A survey. AI Magazine, 35(3), 48-60.",
-        "[10] Martello, S., & Toth, P. (1990). Knapsack Problems: Algorithms and Computer Implementations. John Wiley & Sons, Chichester, UK.",
-        "[11] Pisinger, D. (2005). Where are the hard knapsack problems? Computers & Operations Research, 32(9), 2271-2284.",
-        "[12] Rice, J. R. (1976). The algorithm selection problem. Advances in Computers, 15, 65-118. https://doi.org/10.1016/S0065-2458(08)60520-3",
-        "[13] Smith-Miles, K., & Bowly, S. (2021). Revisiting 'where are the hard knapsack problems?' via instance space analysis. Computers & Operations Research, 128, 105184. https://doi.org/10.1016/j.cor.2020.105184",
-        "[14] Williams, A. (2026). 0/1 Knapsack Benchmark Dataset (Version 1.0.0). Zenodo. https://doi.org/10.5281/zenodo.21976185",
-        "[15] Wolsey, L. A. (1998). Integer Programming. John Wiley & Sons, New York, NY.",
-        "[16] Xu, L., Hutter, F., Hoos, H. H., & Leyton-Brown, K. (2008). SATzilla: Portfolio-based algorithm selection for SAT. Journal of Artificial Intelligence Research, 32, 565-606. https://doi.org/10.1613/jair.2490"
+        (1, "Bengio, Y., Lodi, A., & Prouvost, A. (2021). Machine learning for combinatorial optimization: A methodological tour d'horizon. European Journal of Operational Research, 290(2), 405-421. https://doi.org/10.1016/j.ejor.2020.07.063"),
+        (2, "Bischl, B., Kerschke, P., Kotthoff, L., Lindauer, M., Malitsky, Y., Frechette, A., Hoos, H., Hutter, F., Leyton-Brown, K., Tierney, K., & Vanschoren, J. (2016). ASlib: A benchmark library for algorithm selection. Artificial Intelligence, 237, 41-58."),
+        (3, "Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5-32. https://doi.org/10.1023/A:1010933404324"),
+        (4, "Cappart, Q., Chetelat, D., Khalil, E., Lodi, A., Morris, C., & Velickovic, P. (2023). Combinatorial optimization and reasoning with graph neural networks. Journal of Machine Learning Research, 24(130), 1-61."),
+        (5, "Dantzig, G. B. (1957). Discrete-variable extremum problems. Operations Research, 5(2), 266-288. https://doi.org/10.1287/opre.5.2.266"),
+        (6, "Gomes, C. P., & Selman, B. (2001). Algorithm portfolios. Artificial Intelligence, 126(1-2), 43-62. https://doi.org/10.1016/S0004-3702(00)00081-3"),
+        (7, "Huberman, B. A., Lukose, R. M., & Hogg, T. (1997). An economics approach to hard computational problems. Science, 275(5296), 51-54."),
+        (8, "Kellerer, H., Pferschy, U., & Pisinger, D. (2004). Knapsack Problems. Springer, Berlin, Germany. https://doi.org/10.1007/978-3-540-24777-7"),
+        (9, "Kotthoff, L. (2014). Algorithm selection for combinatorial search problems: A survey. AI Magazine, 35(3), 48-60."),
+        (10, "Martello, S., & Toth, P. (1990). Knapsack Problems: Algorithms and Computer Implementations. John Wiley & Sons, Chichester, UK."),
+        (11, "Pisinger, D. (2005). Where are the hard knapsack problems? Computers & Operations Research, 32(9), 2271-2284."),
+        (12, "Rice, J. R. (1976). The algorithm selection problem. Advances in Computers, 15, 65-118. https://doi.org/10.1016/S0065-2458(08)60520-3"),
+        (13, "Smith-Miles, K., & Bowly, S. (2021). Revisiting 'where are the hard knapsack problems?' via instance space analysis. Computers & Operations Research, 128, 105184. https://doi.org/10.1016/j.cor.2020.105184"),
+        (14, "Williams, A. (2026). 0/1 Knapsack Benchmark Dataset (Version 1.0.0). Zenodo. https://doi.org/10.5281/zenodo.21976185"),
+        (15, "Wolsey, L. A. (1998). Integer Programming. John Wiley & Sons, New York, NY."),
+        (16, "Xu, L., Hutter, F., Hoos, H. H., & Leyton-Brown, K. (2008). SATzilla: Portfolio-based algorithm selection for SAT. Journal of Artificial Intelligence Research, 32, 565-606. https://doi.org/10.1613/jair.2490")
     ]
-    refs_wrapped = "\n\n".join([textwrap.fill(ref, width=115, subsequent_indent="     ") for ref in raw_refs])
-    ax.text(0.05, 0.502, refs_wrapped, fontsize=7.2, color="#2d3748", linespacing=1.20, va="top")
+    
+    current_y = 0.515
+    ref_font = 6.9
+    line_h = (ref_font * 1.15) / (72.0 * 11.0) # fraction of page height per line
+    
+    for num, ref_text in raw_refs:
+        # 1. Label [i] at x = 0.050
+        tag = f"[{num}]"
+        ax.text(0.050, current_y, tag, fontsize=ref_font, fontweight="bold", color="#1a365d", va="top")
+        
+        # 2. Text body starts at exact hanging indent x = 0.082
+        wrapped_lines = textwrap.wrap(ref_text, width=108)
+        text_body = "\n".join(wrapped_lines)
+        ax.text(0.082, current_y, text_body, fontsize=ref_font, color="#2d3748", linespacing=1.15, va="top")
+        
+        # Advance current_y by the height of wrapped lines plus inter-ref spacing
+        current_y -= len(wrapped_lines) * line_h + 0.0055
 
     add_header_footer(ax, "16. Discussion, 17. Conclusion & References", 10)
     if save_img:

@@ -483,17 +483,15 @@ def render_page_6(pdf=None, save_img=True):
     ax = fig.add_axes([0, 0, 1, 1])
     ax.axis("off")
 
-    ax.text(0.05, 0.932, r"10. FEATURE ABLATION: 13-FEATURE BASELINE VS. 15-FEATURE DOMAIN MODEL", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
-    p10_text = (
-        r"Table 5 presents the head-to-head per-family LOFO ablation comparing the baseline 13-feature model "
-        r"($\mathcal{F}_{\mathrm{base}}$) against the domain-extended 15-feature model "
-        r"($\mathcal{F}_{\mathrm{ext}} = \mathcal{F}_{\mathrm{base}} \cup \{\kappa_{\mathrm{avg}}, \kappa_{\mathrm{max}}\}$). "
-        r"Absolute differences are reported in percentage points (pp)."
+    ax.text(0.05, 0.942, r"10. FEATURE ABLATION: 13-FEATURE BASELINE VS. 15-FEATURE DOMAIN MODEL", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
+    p10_lines = (
+        r"Table 5 presents the head-to-head per-family LOFO ablation comparing the baseline 13-feature model ($\mathcal{F}_{\mathrm{base}}$)" "\n"
+        r"against the domain-extended 15-feature model ($\mathcal{F}_{\mathrm{ext}} = \mathcal{F}_{\mathrm{base}} \cup \{\kappa_{\mathrm{avg}}, \kappa_{\mathrm{max}}\}$). Absolute differences are reported in percentage points (pp)."
     )
-    ax.text(0.05, 0.914, textwrap.fill(p10_text, width=115), fontsize=7.2, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.920, p10_lines, fontsize=7.2, color="#2d3748", linespacing=1.16, va="top")
 
     t5_title = r"Table 5: Per-Family LOFO Ablation: Baseline $\mathcal{F}_{\mathrm{base}}$ (13) vs. Extended $\mathcal{F}_{\mathrm{ext}}$ (15) for Random Forest"
-    ax.text(0.05, 0.875, t5_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.885, t5_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
 
     data_t5 = [
         ["small_capacity", "49.3169%", "34.8154%", "+14.5015 pp", "-29.40%"],
@@ -508,17 +506,17 @@ def render_page_6(pdf=None, save_img=True):
         ["subset_sum", "1.6434%", "1.7175%", "-0.0741 pp", "+4.51%"],
         ["Pooled Benchmark", "11.9871%", "10.0274%", "+1.9597 pp", "-16.35%"]
     ]
-    col_t5 = ["Held-Out\nFamily", "Baseline\nMAE (%)", "Extended\nMAE (%)", "Absolute Diff.\n(pp)", "Relative\nChange (%)"]
+    col_t5 = ["Held-Out Family", "Baseline MAE (%)", "Extended MAE (%)", "Absolute Diff. (pp)", "Relative Change (%)"]
     col_w_t5 = [0.28, 0.18, 0.18, 0.18, 0.18]
-    # Tightened Table 5 bbox to 0.170 height
-    tab5 = ax.table(cellText=data_t5, colLabels=col_t5, colWidths=col_w_t5, loc="upper left", bbox=[0.05, 0.690, 0.90, 0.170])
+    tab5 = ax.table(cellText=data_t5, colLabels=col_t5, colWidths=col_w_t5, loc="upper left", bbox=[0.05, 0.686, 0.90, 0.170])
     tab5.auto_set_font_size(False)
     tab5.set_fontsize(7.0)
     for k, cell in tab5.get_celld().items():
         cell.set_edgecolor("#cbd5e0")
         if k[0] == 0:
             cell.set_facecolor("#1a365d")
-            cell.set_text_props(color="#ffffff", weight="bold")
+            cell.set_text_props(color="#ffffff", weight="bold", fontsize=7.2)
+            cell.set_height(cell.get_height() * 1.35)
         elif k[0] == 11:
             cell.set_facecolor("#edf2f7")
             cell.set_text_props(weight="bold")
@@ -530,23 +528,23 @@ def render_page_6(pdf=None, save_img=True):
             cell.set_text_props(ha="center")
 
     ax.text(0.05, 0.672, "10.1 Exact Family-Level Statistical Hypothesis Testing (N = 10 Fixed Designed Families)", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
-    wilc_raw = (
-        "Evaluating paired family differences via the exact two-sided Wilcoxon signed-rank test yields W = 17.0, p = 0.3223, and rank-biserial "
-        "correlation r_rb = +0.3818 (median paired diff = +0.0331 pp). Domain features achieve substantial family-specific improvements: an "
+    wilc_lines = (
+        "Evaluating paired family differences via the exact two-sided Wilcoxon signed-rank test yields W = 17.0, p = 0.3223, and rank-biserial\n"
+        "correlation r_rb = +0.3818 (median paired diff = +0.0331 pp). Domain features achieve substantial family-specific improvements: an\n"
         "absolute reduction of 14.50 pp (-29.40% relative) on small_capacity and 4.84 pp (-10.10% relative) on greedy_trap."
     )
-    ax.text(0.05, 0.655, textwrap.fill(wilc_raw, width=115), fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.655, wilc_lines, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
 
-    ax.text(0.05, 0.598, "11. UNCERTAINTY ESTIMATION & CALIBRATION DEFICIT (LOFO)", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
-    p11_raw = (
-        "Table 6 evaluates the empirical calibration of Random Forest inter-tree dispersion sigma_hat as an out-of-distribution uncertainty estimator. "
-        "While empirical dispersion exhibits severe underconfidence (global 95% interval coverage is 62.41%, a 32.59 pp deficit), it serves as a highly "
+    ax.text(0.05, 0.612, "11. UNCERTAINTY ESTIMATION & CALIBRATION DEFICIT (LOFO)", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
+    p11_lines = (
+        "Table 6 evaluates the empirical calibration of Random Forest inter-tree dispersion sigma_hat as an out-of-distribution uncertainty estimator.\n"
+        "While empirical dispersion exhibits severe underconfidence (global 95% interval coverage is 62.41%, a 32.59 pp deficit), it serves as a highly\n"
         "effective relative ranking signal for error-risk screening (ROC-AUC = 0.9474 on F_ext, outperforming F_base at 0.6685)."
     )
-    ax.text(0.05, 0.580, textwrap.fill(p11_raw, width=115), fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.593, p11_lines, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
 
     t6_title = r"Table 6: Empirical Calibration of Inter-Tree Dispersion $\hat{\sigma}$ on Deployed $\mathcal{F}_{\mathrm{ext}}$ Under LOFO Evaluation"
-    ax.text(0.05, 0.530, t6_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.552, t6_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
 
     data_t6 = [
         ["almost_equal_weights", "0.22%", "0.29%", "49.88%", "45.12 pp", "0.9463", "0.9463"],
@@ -570,16 +568,16 @@ def render_page_6(pdf=None, save_img=True):
         "Safety\nROC-AUC (>2%)",
         "Diagnostic\nROC-AUC"
     ]
-    col_w_t6 = [0.20, 0.11, 0.11, 0.13, 0.13, 0.11, 0.11]
-    # Tightened Table 6 bbox to 0.170 height
-    tab6 = ax.table(cellText=data_t6, colLabels=col_t6, colWidths=col_w_t6, loc="upper left", bbox=[0.05, 0.345, 0.90, 0.170])
+    col_w_t6 = [0.20, 0.11, 0.12, 0.13, 0.12, 0.16, 0.16]
+    tab6 = ax.table(cellText=data_t6, colLabels=col_t6, colWidths=col_w_t6, loc="upper left", bbox=[0.05, 0.356, 0.90, 0.176])
     tab6.auto_set_font_size(False)
     tab6.set_fontsize(7.0)
     for k, cell in tab6.get_celld().items():
         cell.set_edgecolor("#cbd5e0")
         if k[0] == 0:
             cell.set_facecolor("#1a365d")
-            cell.set_text_props(color="#ffffff", weight="bold")
+            cell.set_text_props(color="#ffffff", weight="bold", fontsize=6.5)
+            cell.set_height(cell.get_height() * 2.0)
         elif k[0] == 11:
             cell.set_facecolor("#edf2f7")
             cell.set_text_props(weight="bold")
@@ -590,19 +588,22 @@ def render_page_6(pdf=None, save_img=True):
         else:
             cell.set_text_props(ha="center")
 
-    note_t6_raw = "*Note: Empirical calibration under 10-fold LOFO cross-validation (N=1,600 per family, N=16,000 total). Coverage reflects proportion of held-out instances within [mu_hat - 2*sigma_hat, mu_hat + 2*sigma_hat]. Coverage deficit measures departure from nominal 95% coverage."
-    ax.text(0.05, 0.330, textwrap.fill(note_t6_raw, width=115), fontsize=6.5, style="italic", color="#742a2a", linespacing=1.12, va="top")
+    note_t6_lines = (
+        "*Note: Empirical calibration under 10-fold LOFO cross-validation (N=1,600 per family, N=16,000 total). Coverage reflects proportion of\n"
+        "held-out instances within [mu_hat - 2*sigma_hat, mu_hat + 2*sigma_hat]. Coverage deficit measures departure from nominal 95% coverage."
+    )
+    ax.text(0.05, 0.344, note_t6_lines, fontsize=6.5, style="italic", color="#742a2a", linespacing=1.12, va="top")
 
-    # SUBSTANTIALLY ENLARGED FIGURE 4: from 0.080 to 0.205 height! (+156% taller!)
+    # SUBSTANTIALLY ENLARGED FIGURE 4: from 0.080 to 0.215 height!
     f4_path = os.path.join(FIG_DIR, "fig4_uncertainty_vs_residuals.png")
     if not os.path.exists(f4_path):
         f4_path = os.path.join(WORKSPACE_ROOT, "figures", "fig4_uncertainty_vs_residuals.png")
     if os.path.exists(f4_path):
         img4 = mpimg.imread(f4_path)
-        ax_sub = fig.add_axes([0.14, 0.085, 0.72, 0.205])
+        ax_sub = fig.add_axes([0.14, 0.095, 0.72, 0.215])
         ax_sub.imshow(img4)
         ax_sub.axis("off")
-    ax.text(0.50, 0.062, "Figure 4: Inter-Tree Dispersion Disagreement Proxy vs. Out-of-Distribution Absolute Residuals (LOFO Random Forest)", fontsize=7.8, color="#4a5568", ha="center", va="top")
+    ax.text(0.50, 0.073, "Figure 4: Inter-Tree Dispersion Disagreement Proxy vs. Out-of-Distribution Absolute Residuals (LOFO Random Forest)", fontsize=7.8, color="#4a5568", ha="center", va="top")
 
     add_header_footer(ax, "10. Feature Ablation & 11. Uncertainty Calibration", 6)
     if save_img:

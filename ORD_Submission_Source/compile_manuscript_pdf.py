@@ -927,7 +927,7 @@ def render_page_10(pdf=None, save_img=True):
     ax = fig.add_axes([0, 0, 1, 1])
     ax.axis("off")
 
-    ax.text(0.05, 0.930, "16. DISCUSSION & OPERATIONAL RECOMMENDATIONS", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.940, "16. DISCUSSION & OPERATIONAL RECOMMENDATIONS", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
     disc_p1 = "1. The In-Distribution Illusion: High cross-validation predictive performance on random 80/20 splits (R2 = 0.989) creates a false illusion of safety. Random splits interpolate across known family clusters. In open production systems, distribution shifts across combinatorial problem structures lead to negative out-of-fold explained variance (pooled R2 = -1.42)."
     disc_p2 = "2. Empirical Uncertainty-Based Risk Screening: Standalone point predictions must be supplemented by uncertainty-based risk screening when deploying algorithm selectors under structural distribution shift. While inter-tree dispersion sigma_hat exhibits an empirical coverage deficit (62.41% on F_ext vs. 55.39% on F_base, deficits of 32.59 pp and 39.61 pp below nominal 95%), it provides an effective relative risk filter (ROC-AUC = 0.9474 on F_ext, 0.6685 on F_base) that mitigates catastrophic regret by escalating uncertain instances. Dispersion signals relative risk but provides no theoretical coverage guarantee."
     disc_p3 = "3. Algorithmic Diversity vs. Supervised Tuning: Combining complementary polynomial-time greedy heuristics provides immediate empirical immunity against adversarial single-item density traps (0.00% gap on greedy_trap), where supervised regressors collapse completely. However, packing slacks on subset_sum leave non-zero regret (up to 11.64%), while the maximum observed portfolio gap across the full benchmark is 16.64% on small_capacity, confirming that heuristic diversification cannot substitute for exact escalation."
@@ -937,9 +937,9 @@ def render_page_10(pdf=None, save_img=True):
         textwrap.fill(disc_p2, width=115),
         textwrap.fill(disc_p3, width=115)
     ])
-    ax.text(0.05, 0.910, disc_wrapped, fontsize=7.4, color="#2d3748", linespacing=1.16, va="top")
+    ax.text(0.05, 0.918, disc_wrapped, fontsize=7.2, color="#2d3748", linespacing=1.15, va="top")
 
-    ax.text(0.05, 0.680, "17. CONCLUSION & FUTURE WORK", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.728, "17. CONCLUSION & FUTURE WORK", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
     conc_raw = (
         "In this paper, we audited and extended an empirical study on predicting greedy algorithm optimality gaps in the 0/1 Knapsack Problem "
         "across unseen instance families using the computationally verified 16,000-instance Zenodo benchmark. We demonstrated that standard supervised "
@@ -949,10 +949,10 @@ def render_page_10(pdf=None, save_img=True):
         "Concurrently, an O(n log n) tri-heuristic portfolio achieves an average suboptimality gap of 0.2368% with zero exact-solver invocations. "
         "Future research will investigate conformalized selection procedures with theoretical finite-sample coverage guarantees under distribution shift."
     )
-    ax.text(0.05, 0.660, textwrap.fill(conc_raw, width=115), fontsize=7.4, color="#2d3748", linespacing=1.16, va="top")
+    ax.text(0.05, 0.707, textwrap.fill(conc_raw, width=115), fontsize=7.2, color="#2d3748", linespacing=1.15, va="top")
 
     # PROPER REFERENCES WITH EXACT HANGING INDENTATION
-    ax.text(0.05, 0.535, "REFERENCES", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.602, "REFERENCES", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
     raw_refs = [
         (1, "Bengio, Y., Lodi, A., & Prouvost, A. (2021). Machine learning for combinatorial optimization: A methodological tour d'horizon. European Journal of Operational Research, 290(2), 405-421. https://doi.org/10.1016/j.ejor.2020.07.063"),
         (2, "Bischl, B., Kerschke, P., Kotthoff, L., Lindauer, M., Malitsky, Y., Frechette, A., Hoos, H., Hutter, F., Leyton-Brown, K., Tierney, K., & Vanschoren, J. (2016). ASlib: A benchmark library for algorithm selection. Artificial Intelligence, 237, 41-58."),
@@ -972,8 +972,8 @@ def render_page_10(pdf=None, save_img=True):
         (16, "Xu, L., Hutter, F., Hoos, H. H., & Leyton-Brown, K. (2008). SATzilla: Portfolio-based algorithm selection for SAT. Journal of Artificial Intelligence Research, 32, 565-606. https://doi.org/10.1613/jair.2490")
     ]
     
-    current_y = 0.515
-    ref_font = 6.9
+    current_y = 0.576
+    ref_font = 7.0
     line_h = (ref_font * 1.15) / (72.0 * 11.0) # fraction of page height per line
     
     for num, ref_text in raw_refs:
@@ -987,7 +987,7 @@ def render_page_10(pdf=None, save_img=True):
         ax.text(0.082, current_y, text_body, fontsize=ref_font, color="#2d3748", linespacing=1.15, va="top")
         
         # Advance current_y by the height of wrapped lines plus inter-ref spacing
-        current_y -= len(wrapped_lines) * line_h + 0.0055
+        current_y -= len(wrapped_lines) * line_h + 0.0050
 
     add_header_footer(ax, "16. Discussion, 17. Conclusion & References", 10)
     if save_img:

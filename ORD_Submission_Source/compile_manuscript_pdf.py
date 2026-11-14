@@ -285,15 +285,16 @@ def render_page_4(pdf=None, save_img=True):
     ax = fig.add_axes([0, 0, 1, 1])
     ax.axis("off")
 
-    ax.text(0.05, 0.932, "7. IN-DISTRIBUTION PREDICTIVE PERFORMANCE (13-FEATURE BASELINE)", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.940, "7. IN-DISTRIBUTION PREDICTIVE PERFORMANCE (13-FEATURE BASELINE)", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
     p7_raw = (
         "Under conventional random 80/20 train/test partitioning, machine learning regressors achieve outstanding predictive performance. "
         "Because random partitioning interpolates across all ten hardness clusters, models easily learn density-gap mappings."
     )
-    ax.text(0.05, 0.914, textwrap.fill(p7_raw, width=115), fontsize=7.6, color="#2d3748", linespacing=1.16, va="top")
+    ax.text(0.05, 0.926, textwrap.fill(p7_raw, width=115), fontsize=7.6, color="#2d3748", linespacing=1.16, va="top")
 
+    # Table 2 with dedicated breathing room above
     t2_title = "Table 2: In-Distribution Performance Across 5 Seeds on 13-Feature Baseline F_base (80/20 Random Partitioning)"
-    ax.text(0.05, 0.880, t2_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.872, t2_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
     data_t2 = [
         ["Random Forest", "0.4104 +/- 0.0231", "[0.3818, 0.4391]", "1.5663 +/- 0.0911", "0.9887 +/- 0.0014"],
         ["Hist Gradient Boosting", "0.4357 +/- 0.0253", "[0.4042, 0.4671]", "1.5074 +/- 0.0699", "0.9895 +/- 0.0011"],
@@ -303,7 +304,7 @@ def render_page_4(pdf=None, save_img=True):
     ]
     col_t2 = ["Model Architecture", "MAE (%) +/- Std", "95% CI for MAE", "RMSE (%) +/- Std", "R2 +/- Std"]
     col_w_t2 = [0.26, 0.19, 0.19, 0.18, 0.18]
-    tab2 = ax.table(cellText=data_t2, colLabels=col_t2, colWidths=col_w_t2, loc="upper left", bbox=[0.05, 0.768, 0.90, 0.098])
+    tab2 = ax.table(cellText=data_t2, colLabels=col_t2, colWidths=col_w_t2, loc="upper left", bbox=[0.05, 0.760, 0.90, 0.094])
     tab2.auto_set_font_size(False)
     tab2.set_fontsize(7.2)
     for k, cell in tab2.get_celld().items():
@@ -314,15 +315,16 @@ def render_page_4(pdf=None, save_img=True):
         elif k[0] % 2 == 0:
             cell.set_facecolor("#f8fafc")
 
-    ax.text(0.05, 0.750, "8. THE GENERALIZATION PARADOX: OUT-OF-DISTRIBUTION COLLAPSE", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.744, "8. THE GENERALIZATION PARADOX: OUT-OF-DISTRIBUTION COLLAPSE", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
     p8_raw = (
         "When evaluated under 10-fold Leave-One-Family-Out (LOFO) cross-validation on F_base, predictive performance collapses catastrophically. "
         "Random Forest MAE surges from 0.4104% to 11.9871% (a 29-fold error amplification), with Pooled R2 dropping to -1.4176."
     )
-    ax.text(0.05, 0.732, textwrap.fill(p8_raw, width=115), fontsize=7.6, color="#2d3748", linespacing=1.15, va="top")
+    ax.text(0.05, 0.728, textwrap.fill(p8_raw, width=115), fontsize=7.6, color="#2d3748", linespacing=1.16, va="top")
 
+    # Table 3 with dedicated breathing room above
     t3_title = "Table 3: Leave-One-Family-Out Cross-Validation on Baseline 13-Feature Space F_base (K = 10 Folds)"
-    ax.text(0.05, 0.698, t3_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.674, t3_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
     data_t3 = [
         ["Hist Gradient Boosting", "8.1735%", "9.7339%", "-87,052*", "8.1735%", "17.5985%", "-0.3975"],
         ["Mean Baseline (Dummy)", "10.0851%", "10.1884%", "-86,071*", "10.0851%", "16.5160%", "-0.2309"],
@@ -332,7 +334,7 @@ def render_page_4(pdf=None, save_img=True):
     ]
     col_t3 = ["Model Architecture", "Fold MAE", "Fold RMSE", "Mean Defined Fold R2*", "Pooled MAE", "Pooled RMSE", "Pooled R2"]
     col_w_t3 = [0.24, 0.12, 0.13, 0.16, 0.12, 0.12, 0.11]
-    tab3 = ax.table(cellText=data_t3, colLabels=col_t3, colWidths=col_w_t3, loc="upper left", bbox=[0.05, 0.586, 0.90, 0.098])
+    tab3 = ax.table(cellText=data_t3, colLabels=col_t3, colWidths=col_w_t3, loc="upper left", bbox=[0.05, 0.562, 0.90, 0.094])
     tab3.auto_set_font_size(False)
     tab3.set_fontsize(7.2)
     for k, cell in tab3.get_celld().items():
@@ -343,39 +345,40 @@ def render_page_4(pdf=None, save_img=True):
         elif k[0] % 2 == 0:
             cell.set_facecolor("#f8fafc")
 
-    # Enlarged Derivation Box 8.1 - Optimized Proportion & Comfortable Padding
-    box_r2_top = 0.570
-    box_r2_h = 0.218
+    # Enlarged Derivation Box 8.1 - Enhanced Font Size (8.0pt) and Line Spacing (1.20)
+    box_r2_top = 0.548
+    box_r2_h = 0.256
     box_r2_bottom = box_r2_top - box_r2_h
     box_r2 = plt.Rectangle((0.05, box_r2_bottom), 0.895, box_r2_h, fill=True, color="#fffaf0", ec="#dd6b20", lw=1.0)
     ax.add_patch(box_r2)
-    ax.text(0.065, box_r2_top - 0.012, "8.1 MATHEMATICAL DERIVATION: EXTREME NEGATIVE RAW FOLD R2 UNDER LOW TARGET VARIANCE", fontsize=8.5, fontweight="bold", color="#9c4221", va="top")
+    ax.text(0.065, box_r2_top - 0.012, "8.1 MATHEMATICAL DERIVATION: EXTREME NEGATIVE RAW FOLD R2 UNDER LOW TARGET VARIANCE", fontsize=8.6, fontweight="bold", color="#9c4221", va="top")
 
     r2_deriv = (
         "The standard coefficient of determination on held-out fold k evaluates explained variance relative to fold mean:\n"
         "    R_fold^2 = 1 - (SS_res / SS_tot) = 1 - sum_{i in fold} (y_i - y_hat_i)^2 / sum_{i in fold} (y_i - y_bar_fold)^2.\n\n"
         "1. Low Target Variance Denominator: On homogeneous families like greedy_trap (Var_pop = 0.003126, s^2 = 0.003128)\n"
-        "   and multiple_optima (Var = 0), the denominator approaches zero: SS_tot = sum(y_i - y_bar_fold)^2 = 1,600 * 0.00312637 = 5.0022\n"
-        "   (equivalently (N-1)*s^2 = 1,599 * 0.00312832 = 5.0022). Note: 1,600 * 0.003128 = 5.0048 in earlier drafts used rounded\n"
-        "   sample variance; using exact population variance yields 5.0022 identically.\n\n"
+        "   and multiple_optima (Var = 0), the denominator approaches zero:\n"
+        "   SS_tot = sum(y_i - y_bar_fold)^2 = 1,600 * 0.00312637 = 5.0022 (equivalently (N-1)*s^2 = 1,599 * 0.00312832 = 5.0022).\n"
+        "   Note: 1,600 * 0.003128 = 5.0048 in earlier drafts used rounded sample variance;\n"
+        "   using exact population variance yields 5.0022 identically.\n\n"
         "2. Out-of-Distribution Residual: When trained on 9 other families, RF predicts ~1.73% on greedy_trap (actual ~49.72%),\n"
         "   yielding residuals |y_i - y_hat_i| ~ 48.0%. The residual sum of squares is SS_res = sum(y_i - y_hat_i)^2 = 3,693,057.\n\n"
         "3. Astronomical Ratio: SS_res / SS_tot = 3,693,057 / 5.0022 = 738,287.8  ===>  R_fold^2 = 1 - 738,287.8 = -738,286.8.\n\n"
-        "4. Fold Average vs. Pooled R2: Table 3 reports the arithmetic average across the 9 mathematically defined folds (-82,120 for RF;\n"
-        "   -87,052 for HGB; -86,071 for Dummy; -79,898 for DT; -88,537 for OLS). Under Scikit-Learn's convention imputing R2=0 for\n"
-        "   multiple_optima (SS_tot=0), the 10-fold averages are: RF: -73,927; HGB: -78,346; Dummy: -77,464; DT: -71,908; OLS: -79,684.\n"
-        "   In contrast, Pooled R2 evaluates all 16,000 predictions against global benchmark variance (SS_tot = 3,545,752, SS_res = 8,572,185):\n"
-        "   Pooled R2 = 1 - (8,572,185 / 3,545,752) = -1.4176."
+        "4. Fold Average vs. Pooled R2: Table 3 reports the arithmetic average across the 9 mathematically defined folds\n"
+        "   (-82,120 for RF; -87,052 for HGB; -86,071 for Dummy; -79,898 for DT; -88,537 for OLS). Under Scikit-Learn's convention\n"
+        "   imputing R2=0 for multiple_optima (SS_tot=0), the 10-fold averages are: RF: -73,927; HGB: -78,346; Dummy: -77,464;\n"
+        "   DT: -71,908; OLS: -79,684. In contrast, Pooled R2 evaluates all 16,000 predictions against global benchmark variance\n"
+        "   (SS_tot = 3,545,752, SS_res = 8,572,185): Pooled R2 = 1 - (8,572,185 / 3,545,752) = -1.4176."
     )
-    ax.text(0.065, box_r2_top - 0.028, r2_deriv, fontsize=7.4, color="#2d3748", linespacing=1.13, va="top")
+    ax.text(0.065, box_r2_top - 0.027, r2_deriv, fontsize=8.0, color="#2d3748", linespacing=1.20, va="top")
 
     f2_path = os.path.join(FIG_DIR, "fig2_in_vs_out_mae.png")
     if not os.path.exists(f2_path):
         f2_path = os.path.join(WORKSPACE_ROOT, "figures", "fig2_in_vs_out_mae.png")
     if os.path.exists(f2_path):
         img2 = mpimg.imread(f2_path)
-        fig2_h = 0.245
-        fig2_bottom = box_r2_bottom - 0.015 - fig2_h
+        fig2_h = 0.200
+        fig2_bottom = box_r2_bottom - 0.010 - fig2_h
         ax_sub = fig.add_axes([0.12, fig2_bottom, 0.76, fig2_h])
         ax_sub.imshow(img2)
         ax_sub.axis("off")

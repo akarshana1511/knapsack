@@ -71,14 +71,14 @@ def render_page_1(pdf=None, save_img=True):
     ax.axis("off")
 
     t_text = "Reliability-Aware Algorithm Selection for the 0/1 Knapsack Problem\nUnder Distribution Shift"
-    ax.text(0.05, 0.935, t_text, fontsize=13.0, fontweight="bold", color="#0f2942", linespacing=1.18, va="top")
+    ax.text(0.05, 0.938, t_text, fontsize=13.0, fontweight="bold", color="#0f2942", linespacing=1.18, va="top")
 
     auth_text = (
         "Mithun Surya K. Y.¹*, Akarshana S.¹, Dr. G. Uma Vetri Selvi¹\n"
         "¹ Department of Applied Mathematics and Computational Sciences, PSG College of Technology, Coimbatore, Tamil Nadu, India\n"
         "Emails: mithunsurya1313@gmail.com, akarshanasankar@gmail.com (*Corresponding Author)"
     )
-    ax.text(0.05, 0.875, auth_text, fontsize=7.8, color="#2d3748", linespacing=1.20, va="top")
+    ax.text(0.05, 0.880, auth_text, fontsize=7.8, color="#2d3748", linespacing=1.20, va="top")
 
     abs_p_raw = (
         "Predicting heuristic solution quality prior to execution is essential for automated algorithm selection in combinatorial "
@@ -96,11 +96,11 @@ def render_page_1(pdf=None, save_img=True):
     )
     abs_p_wrapped = textwrap.fill(abs_p_raw, width=115)
 
-    box_abs = plt.Rectangle((0.05, 0.605), 0.895, 0.215, fill=True, color="#f8fafc", ec="#cbd5e0", lw=1.0)
+    box_abs = plt.Rectangle((0.05, 0.622), 0.895, 0.208, fill=True, color="#f8fafc", ec="#cbd5e0", lw=1.0)
     ax.add_patch(box_abs)
-    ax.text(0.07, 0.808, "ABSTRACT", fontsize=9.5, fontweight="bold", color="#0f2942", va="top")
-    ax.text(0.07, 0.790, abs_p_wrapped, fontsize=7.5, color="#2d3748", linespacing=1.15, va="top")
-    ax.text(0.07, 0.618, "Keywords: 0/1 knapsack problem, algorithm selection, decision support systems, distribution shift, uncertainty quantification.", fontsize=7.5, style="italic", color="#4a5568", va="top")
+    ax.text(0.07, 0.816, "ABSTRACT", fontsize=9.5, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.07, 0.798, abs_p_wrapped, fontsize=7.5, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.07, 0.632, "Keywords: 0/1 knapsack problem, algorithm selection, decision support systems, distribution shift, uncertainty quantification.", fontsize=7.5, style="italic", color="#4a5568", va="top")
 
     intro_p1 = "The single-objective 0/1 Knapsack Problem (0/1 KP) is an archetypal NP-hard challenge in discrete optimization and operations research (Martello and Toth 1990; Kellerer et al. 2004). Given n items with profits p_i and weights w_i in Z+, and knapsack capacity C, the objective is to maximize aggregate profit subject to sum(w_i * x_i) <= C for binary decision vector x in {0, 1}^n (Eq. 1)."
     intro_p2 = "In practical computational pipelines, algorithm designers face a recurring dilemma between exact solvers and fast polynomial heuristics (Bengio et al. 2021). Dynamic programming algorithms scale in O(nC) time and O(C) memory, while branch-and-cut linear programming solvers exhibit exponential search trees on dense or strongly correlated instances (Pisinger 2005; Wolsey 1998). Conversely, Dantzig's greedy heuristic sorts items by density ratios r_i = p_i / w_i in O(n log n) time (Dantzig 1957). While density sorting solves the continuous LP relaxation to optimality, it yields no integer optimality guarantee; on adversarial or structured instances, it can forfeit substantial profit fractions (Kellerer et al. 2004)."
@@ -116,8 +116,8 @@ def render_page_1(pdf=None, save_img=True):
         textwrap.fill(intro_contrib, width=115)
     ])
 
-    ax.text(0.05, 0.585, "1. INTRODUCTION & MOTIVATION", fontsize=11.0, fontweight="bold", color="#0f2942", va="top")
-    ax.text(0.05, 0.565, intro_wrapped, fontsize=7.6, color="#2d3748", linespacing=1.15, va="top")
+    ax.text(0.05, 0.602, "1. INTRODUCTION & MOTIVATION", fontsize=11.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.582, intro_wrapped, fontsize=7.6, color="#2d3748", linespacing=1.14, va="top")
 
     rw_p1 = "2.1 0/1 Knapsack Hardness: Pisinger (2005) established that knapsack difficulty is dictated primarily by the correlation between weights and profits rather than instance scale n. Uncorrelated instances are easily solved by core reductions, whereas strongly correlated and subset-sum instances exhibit near-zero duality gaps between the continuous relaxation and integer optimum. Smith-Miles and Bowly (2021) formalized this via instance space analysis, mapping distinct hardness clusters across feature spaces."
     rw_p2 = "2.2 Algorithm Selection: Rice's framework (1976) laid the foundation for empirical performance models. Modern selectors such as SATzilla (Xu et al. 2008) and ASlib benchmark suites (Bischl et al. 2016) leverage regression to predict algorithm runtimes. While ML for combinatorial optimization has advanced rapidly (Bengio et al. 2021; Cappart et al. 2023), most evaluations focus on in-distribution random splits, obscuring severe performance degradation when models encounter unseen structural distributions (Kotthoff 2014)."
@@ -129,8 +129,8 @@ def render_page_1(pdf=None, save_img=True):
         textwrap.fill(rw_p3, width=115)
     ])
 
-    ax.text(0.05, 0.245, "2. RELATED WORK", fontsize=11.0, fontweight="bold", color="#0f2942", va="top")
-    ax.text(0.05, 0.225, rw_wrapped, fontsize=7.6, color="#2d3748", linespacing=1.15, va="top")
+    ax.text(0.05, 0.258, "2. RELATED WORK", fontsize=11.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.236, rw_wrapped, fontsize=7.6, color="#2d3748", linespacing=1.14, va="top")
 
     add_header_footer(ax, "Reliability-Aware Knapsack Algorithm Selection Under Distribution Shift", 1)
     if save_img:

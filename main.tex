@@ -285,7 +285,7 @@ Two catastrophic failure mechanisms account for over 80\% of global error:
 \section{Feature Ablation and Statistical Validation}
 \label{sec:ablation}
 
-Table~\ref{tab:ablation} compares the baseline 13-feature model ($\mathcal{F}_{\text{base}}$) against the domain-extended 15-feature model ($\mathcal{F}_{\text{ext}} = \mathcal{F}_{\text{base}} \cup \{\kappa_{\text{avg}}, \kappa_{\max}\}$) across all ten LOFO folds.
+Table~\ref{tab:ablation} presents the head-to-head per-family LOFO ablation comparing the baseline 13-feature model ($\mathcal{F}_{\mathrm{base}}$) against the domain-extended 15-feature model ($\mathcal{F}_{\mathrm{ext}} = \mathcal{F}_{\mathrm{base}} \cup \{\kappa_{\mathrm{avg}}, \kappa_{\mathrm{max}}\}$). Absolute differences are reported in percentage points (pp).
 
 \begin{table}[htbp]
 \centering
@@ -467,7 +467,13 @@ Reliability-Gated & 2.0\% & 43.97\% & 0.0827\% & 7.18\% & 0.91\% & 255.51 & $13.
 \bottomrule
 \end{tabular}
 \end{table}
-\noindent\footnotesize{*Note: Max Regret measures maximum excess suboptimality $\max(0, \Delta - \tau)$ on un-escalated instances; for standalone non-gated baselines where $\tau = \text{N/A}$ (Always Greedy and Tri-Heuristic Portfolio), excess regret is evaluated relative to the common 1.0\% reference tolerance ($\max(0, \Delta - 1.0\%)$). For the Always Exact policy, Max Regret is defined as zero because no instances are accepted without exact optimization. Violations (0.83\%) measures un-escalated instances exceeding 1.0\% tolerance (133 / 16,000 instances; worst un-escalated escape is 5.84\% gap, 4.84\% excess regret on \texttt{KB002585}). Routing F1 of 0.5256 reflects operational Safety Classification on the deployed 15-feature model (positive class = violation $\Delta > 1.0\%$, where $TP=2,959, FP=5,209, FN=133, TN=7,699$); balanced diagnostic classification yields F1 = 0.6798. Baseline 13-feature model achieves Safety F1 = 0.5161 ($TP=2,900, FP=5,246, FN=192, TN=7,662$; diagnostic F1 = 0.6721). Runtime Accounting: 275.13 s = 273.57 s (escalated exact solver) + 1.19 s (online ML pipeline) + 0.37 s (Dantzig greedy on accepted instances). Asterisked maximum gap values (5.84\% and 16.64\%) denote maximum observed values on the evaluated benchmark rather than analytical bounds.}
+\noindent\footnotesize{*\textbf{Max Regret \& Violations:} Max Regret measures maximum excess suboptimality $\max(0, \Delta - \tau)$ on un-escalated instances; for standalone non-gated baselines where $\tau = \text{N/A}$ (Always Greedy and Tri-Heuristic Portfolio), excess regret is evaluated relative to the common 1.0\% reference tolerance ($\max(0, \Delta - 1.0\%)$). For the Always Exact policy, Max Regret is defined as zero because no instances are accepted without exact optimization. Violations (0.83\%) measures un-escalated instances exceeding 1.0\% tolerance (133 / 16,000 instances; worst un-escalated escape is 5.84\% gap, 4.84\% excess regret on \texttt{KB002585}). Asterisked maximum gap values (5.84\% and 16.64\%) denote maximum observed values on the evaluated benchmark rather than analytical bounds.
+
+\smallskip
+\noindent\textbf{Runtime Accounting:} $275.13\text{ s} = 273.57\text{ s}$ (escalated exact solver) $+ 1.19\text{ s}$ (online ML pipeline) $+ 0.37\text{ s}$ (Dantzig greedy on accepted instances).
+
+\smallskip
+\noindent\textbf{Routing F1 \& Baseline Comparison:} Routing F1 of 0.5256 reflects operational Safety Classification on the deployed 15-feature model (positive class = violation $\Delta > 1.0\%$, where $TP=2,959, FP=5,209, FN=133, TN=7,699$); balanced diagnostic classification yields F1 = 0.6798. Baseline 13-feature model achieves Safety F1 = 0.5161 ($TP=2,900, FP=5,246, FN=192, TN=7,662$; diagnostic F1 = 0.6721).}
 
 \subsection{Definition and Interpretation of Routing F1}
 In algorithm selection for combinatorial optimization, heuristic gating can be naturally formulated as a binary classification problem detecting tolerance violations ($\Delta(I) > \tau$):

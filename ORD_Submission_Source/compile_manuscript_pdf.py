@@ -371,24 +371,24 @@ def render_page_4(pdf=None, save_img=True):
             cell.set_facecolor("#f8fafc")
 
     # Section 8.1: Perfectly Resized Mathematical Callout Box
-    box_r2 = plt.Rectangle((0.05, 0.355), 0.90, 0.145, fill=True, color="#fffaf0", ec="#dd6b20", lw=1.0)
+    box_r2 = plt.Rectangle((0.05, 0.338), 0.90, 0.168, fill=True, color="#fffaf0", ec="#dd6b20", lw=1.0)
     ax.add_patch(box_r2)
-    ax.text(0.07, 0.485, "8.1 MATHEMATICAL DERIVATION: EXTREME NEGATIVE RAW FOLD R2 UNDER LOW TARGET VARIANCE", fontsize=7.5, fontweight="bold", color="#9c4221", va="top")
+    ax.text(0.07, 0.494, "8.1 MATHEMATICAL DERIVATION: EXTREME NEGATIVE RAW FOLD R2 UNDER LOW TARGET VARIANCE", fontsize=7.6, fontweight="bold", color="#9c4221", va="top")
     
     r2_deriv = (
-        "The standard coefficient of determination on held-out fold k is:  R_fold^2 = 1 - (SS_res / SS_tot) = 1 - sum(y_i - y_hat_i)^2 / sum(y_i - y_bar_fold)^2.\n"
-        "1. Low Target Variance Denominator: On homogeneous families like greedy_trap (Var_pop = 0.00312637, s^2 = 0.00312832) and multiple_optima (Var = 0),\n"
-        "   the denominator SS_tot = sum (y_i - y_bar_fold)^2 = 1,600 * 0.00312637 = 5.0022 approaches zero (equivalently (N-1)*s^2 = 1,599 * 0.00312832 = 5.0022).\n"
-        "   (Note: The product 1,600 * 0.003128 = 5.0048 in earlier drafts reflected a rounded sample variance; using population variance yields 5.0022 exactly).\n"
-        "2. Out-of-Distribution Residual: When trained on 9 other families, RF predicts ~1.73% on greedy_trap (actual ~49.72%),\n"
-        "   yielding residuals |y_i - y_hat_i| ~ 48.0%. Residual sum of squares is SS_res = sum (y_i - y_hat_i)^2 = 3,693,057.\n"
-        "3. Astronomical Ratio: SS_res / SS_tot = 3,693,057 / 5.0022 = 738,287.8 ===> R_fold^2 = 1 - 738,287.8 = -738,286.8.\n"
+        "The standard coefficient of determination on held-out fold k is:  R_fold^2 = 1 - (SS_res / SS_tot) = 1 - sum(y_i - y_hat_i)^2 / sum(y_i - y_bar_fold)^2.\n\n"
+        "1. Low Target Variance Denominator: On homogeneous families like greedy_trap (Var_pop = 0.003126, s^2 = 0.003128) and multiple_optima (Var = 0),\n"
+        "   the denominator SS_tot = sum(y_i - y_bar_fold)^2 = 1,600 * 0.00312637 = 5.0022 approaches zero (equivalently (N-1)*s^2 = 1,599 * 0.00312832 = 5.0022).\n"
+        "   (Note: 1,600 * 0.003128 = 5.0048 in earlier drafts used rounded sample variance; using population variance yields 5.0022 exactly).\n\n"
+        "2. Out-of-Distribution Residual: When trained on 9 other families, RF predicts ~1.73% on greedy_trap (actual ~49.72%), yielding residuals\n"
+        "   |y_i - y_hat_i| ~ 48.0%. The residual sum of squares is SS_res = sum(y_i - y_hat_i)^2 = 3,693,057.\n\n"
+        "3. Astronomical Ratio: SS_res / SS_tot = 3,693,057 / 5.0022 = 738,287.8  ===>  R_fold^2 = 1 - 738,287.8 = -738,286.8.\n\n"
         "4. Fold Average vs. Pooled R2: Table 3 reports the arithmetic average across the 9 mathematically defined folds (-82,120 for RF; -87,052 for HGB;\n"
         "   -86,071 for Dummy; -79,898 for DT; -88,537 for OLS). Under Scikit-Learn's convention imputing R2=0 for multiple_optima (SS_tot=0), the 10-fold\n"
         "   averages are: RF: -73,927; HGB: -78,346; Dummy: -77,464; DT: -71,908; OLS: -79,684. In contrast, Pooled R2 evaluates all 16,000 predictions against\n"
         "   global benchmark variance (SS_tot = 3,545,752, SS_res = 8,572,185):  Pooled R2 = 1 - (8,572,185 / 3,545,752) = -1.4176."
     )
-    ax.text(0.07, 0.468, r2_deriv, fontsize=6.1, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.07, 0.477, r2_deriv, fontsize=6.3, color="#2d3748", linespacing=1.12, va="top")
 
     # Figure 2: In-Distribution vs Out-of-Distribution Error
     f2_path = os.path.join(FIG_DIR, "fig2_in_vs_out_mae.png")
@@ -489,8 +489,8 @@ def render_page_6(pdf=None, save_img=True):
     
     ax.text(0.05, 0.930, r"10. FEATURE ABLATION: 13-FEATURE BASELINE VS. 15-FEATURE DOMAIN MODEL", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
     p10_text = (
-        r"Table 5 presents the head-to-head per-family LOFO ablation comparing baseline 13-feature model ($\mathcal{F}_{\mathrm{base}}$) against domain-extended" "\n"
-        r"15-feature model ($\mathcal{F}_{\mathrm{ext}} = \mathcal{F}_{\mathrm{base}} \cup \{\kappa_{\mathrm{avg}}, \kappa_{\max}\}$). Absolute differences are reported in percentage points (pp)."
+        r"Table 5 presents the head-to-head per-family LOFO ablation comparing the baseline 13-feature model ($\mathcal{F}_{\mathrm{base}}$) against" "\n"
+        r"the domain-extended 15-feature model ($\mathcal{F}_{\mathrm{ext}} = \mathcal{F}_{\mathrm{base}} \cup \{\kappa_{\mathrm{avg}}, \kappa_{\mathrm{max}}\}$). Absolute differences are reported in percentage points (pp)."
     )
     ax.text(0.05, 0.912, p10_text, fontsize=6.8, color="#2d3748", linespacing=1.20, va="top")
     
@@ -757,24 +757,25 @@ def render_page_8(pdf=None, save_img=True):
             cell.set_facecolor("#f8fafc")
 
     p8_note = (
-        "Explanation of Max Regret & Violations: Max Regret measures maximum excess suboptimality max(0, gap - tau) on un-escalated instances;\n"
-        "for standalone non-gated baselines (tau = N/A), excess regret is evaluated relative to the common 1.0% reference tolerance: max(0, gap - 1.0%).\n"
-        "For the Always Exact policy, Max Regret is defined as zero because no instances are accepted without exact optimization.\n"
-        "Violations (0.83%) counts un-escalated instances exceeding 1.0% tolerance (133 / 16,000; worst escape is 5.84% gap, 4.84% regret on KB002585).\n"
-        "Runtime Accounting: 275.13s = 273.57s (escalated exact solver) + 1.19s (online ML pipeline) + 0.37s (Dantzig greedy on accepted instances).\n"
-        "*Routing F1 of 0.5256 reflects operational Safety Classification (positive class = violation Delta > 1.0%); balanced diagnostic classification yields 0.6798.\n"
-        "Baseline 13-feature model achieves 50.91% escalation, 0.0463% gap, 1.20% violations (192 instances), 279.31s time (12.65x speedup), and Safety F1 = 0.5161."
+        "Max Regret & Violations: Max Regret measures maximum excess suboptimality max(0, gap - tau) on un-escalated instances; for standalone\n"
+        "non-gated baselines (tau = N/A), excess regret is evaluated relative to the common 1.0% reference tolerance: max(0, gap - 1.0%). For the Always Exact\n"
+        "policy, Max Regret is defined as zero because no instances are accepted without exact optimization. Violations (0.83%) counts un-escalated\n"
+        "instances exceeding 1.0% tolerance (133 / 16,000; worst un-escalated escape is 5.84% gap, 4.84% regret on KB002585).\n\n"
+        "Runtime Accounting: 275.13s = 273.57s (escalated exact solver) + 1.19s (online ML pipeline) + 0.37s (Dantzig greedy on accepted instances).\n\n"
+        "Routing F1 & Baseline Comparison: Routing F1 of 0.5256 reflects operational Safety Classification on the deployed 15-feature model\n"
+        "(positive class = violation Delta > 1.0%; balanced diagnostic classification yields 0.6798). Baseline 13-feature model achieves 50.91% escalation,\n"
+        "0.0463% gap, 1.20% violations (192 instances), 279.31s time (12.65x speedup), and Safety F1 = 0.5161."
     )
-    ax.text(0.05, 0.395, p8_note, fontsize=5.8, style="italic", color="#742a2a", linespacing=1.12, va="top")
+    ax.text(0.05, 0.395, p8_note, fontsize=5.7, style="italic", color="#742a2a", linespacing=1.12, va="top")
 
     # Embedded Figure 5: Decision Support Tradeoff
     f5_path = os.path.join(FIG_DIR, "fig5_decision_support_tradeoff.png")
     if os.path.exists(f5_path):
         img5 = mpimg.imread(f5_path)
-        ax_sub = fig.add_axes([0.18, 0.068, 0.64, 0.252])
+        ax_sub = fig.add_axes([0.18, 0.065, 0.64, 0.235])
         ax_sub.imshow(img5)
         ax_sub.axis("off")
-    ax.text(0.50, 0.050, "Figure 5: Realized Suboptimality vs. Exact Solver Calls Across Evaluated Selection Policies", fontsize=7.2, color="#4a5568", ha="center", va="top")
+    ax.text(0.50, 0.048, "Figure 5: Realized Suboptimality vs. Exact Solver Calls Across Evaluated Selection Policies", fontsize=7.2, color="#4a5568", ha="center", va="top")
 
     add_header_footer(ax, "13. Complexity & 14. Policy Comparison", 8)
     if save_img:
@@ -799,22 +800,24 @@ def render_page_9(pdf=None, save_img=True):
         "• Routing Precision = TP / (TP + FP) measures computational efficiency (fraction of solver escalations that actually needed exact solving).\n"
         "• Routing Recall = TP / (TP + FN) measures safety interception (fraction of dangerous instances successfully escalated).\n"
         "• Routing F1 = 2 * (Precision * Recall) / (Precision + Recall) provides the harmonic evaluation of operational safety.\n\n"
-        "Empirical Confusion Matrices Under 10-Fold LOFO Evaluation:\n"
+        "Empirical Confusion Matrices Under 10-Fold LOFO Evaluation:\n\n"
         "• Deployed 15-Feature Reliability-Gated Policy (k = 2.0, tau = 1.0% on F_ext): Calls exact solver on 8,168 instances (51.05% escalation rate).\n"
-        "  TP = 2,959,  FP = 5,209,  FN = 133 (0.83% un-escalated violations),  TN = 7,699 (Sum = 16,000).\n"
+        "  TP = 2,959,   FP = 5,209,   FN =   133 (0.83% un-escalated violations),   TN = 7,699   (Total = 16,000 instances)\n"
         "  Safety Recall = 2,959 / 3,092 = 95.70% (intercepts 95.70% of all violations!), Precision = 36.23%, Safety F1 = 0.5256.\n"
-        "  (Note: Under exploratory balanced diagnostic classification weighting, this system attains F1 = 0.6798).\n"
+        "  (Note: Under exploratory balanced diagnostic classification weighting, this system attains F1 = 0.6798).\n\n"
         "• 15-Feature Naive Point Gating (tau = 1.0% on F_ext): Calls exact solver on 6,636 instances (41.48% escalation rate).\n"
-        "  TP = 2,608,  FP = 4,028,  FN = 484 (3.02% un-escalated violations),  TN = 8,880. Safety Recall = 84.35%, Precision = 39.30%, Safety F1 = 0.5362.\n"
-        "• Baseline 13-Feature Comparisons: 13-feature Reliability-Gated policy yields TP = 2,900, FP = 5,246, FN = 192 (1.20% violations), TN = 7,662,\n"
-        "  Safety Recall = 93.79%, Precision = 35.60%, Safety F1 = 0.5161 (diagnostic F1 = 0.6721). 13-feature Naive Gating yields 1,353 violations (8.46%).\n"
-        "  Deployed F_ext reduces un-escalated violations from 192 down to 133 (-30.73%), confirming substantial safety gains.\n"
+        "  TP = 2,608,   FP = 4,028,   FN =   484 (3.02% un-escalated violations),   TN = 8,880   (Total = 16,000 instances)\n"
+        "  Safety Recall = 2,608 / 3,092 = 84.35%, Precision = 39.30%, Safety F1 = 0.5362.\n\n"
+        "• Baseline 13-Feature Comparisons: 13-feature Reliability-Gated policy calls exact solver on 8,146 instances (50.91% escalation rate).\n"
+        "  TP = 2,900,   FP = 5,246,   FN =   192 (1.20% un-escalated violations),   TN = 7,662   (Total = 16,000 instances)\n"
+        "  Safety Recall = 2,900 / 3,092 = 93.79%, Precision = 35.60%, Safety F1 = 0.5161 (diagnostic F1 = 0.6721).\n"
+        "  (13-feature Naive Gating yields 1,353 violations [8.46%]; deployed F_ext reduces violations from 192 down to 133 [-30.73%]).\n\n"
         "• Baseline Policies: Always Exact achieves Recall = 100.0%, Precision = 19.33%, F1 = 0.3239; Always Greedy achieves F1 = 0.0000."
     )
-    ax.text(0.05, 0.906, rf1_text, fontsize=6.4, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.906, rf1_text, fontsize=6.2, color="#2d3748", linespacing=1.12, va="top")
     
-    # Section 15: Tri-Heuristic Portfolio (Generous vertical spacing: starts at y=0.718, well below rf1_text bottom at y=0.740)
-    ax.text(0.05, 0.718, "15. THE TRI-HEURISTIC PORTFOLIO: EMPIRICAL PERFORMANCE & EXPLICIT LIMITATIONS", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
+    # Section 15: Tri-Heuristic Portfolio (Generous vertical spacing: starts at y=0.680, well below rf1_text bottom at y=0.710)
+    ax.text(0.05, 0.680, "15. THE TRI-HEURISTIC PORTFOLIO: EMPIRICAL PERFORMANCE & EXPLICIT LIMITATIONS", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
     port_text = (
         "For zero-exact-solver budget environments, we evaluate an O(n log n) tri-heuristic portfolio:\n"
         "    z_portfolio(I) = max { z_density(I), z_profit(I), z_weight(I) }  <===>  Delta_portfolio(I) = min { Delta_d, Delta_p, Delta_w },\n"
@@ -824,12 +827,12 @@ def render_page_9(pdf=None, save_img=True):
         "On subset_sum, the worst-case gap drops from 41.79% to 11.64% (family mean gap drops from 2.10% to 0.16%). Benchmark-wide mean gap\n"
         "plummets from 5.4615% down to 0.2368% (a 95.66% suboptimality drop) with zero exact solver invocations (2,207x speedup over exact solving)."
     )
-    ax.text(0.05, 0.698, port_text, fontsize=6.4, color="#2d3748", linespacing=1.15, va="top")
+    ax.text(0.05, 0.662, port_text, fontsize=6.4, color="#2d3748", linespacing=1.14, va="top")
     
-    # 15.2 Limitations Callout Box (Positioned cleanly below port_text)
-    box_lim = plt.Rectangle((0.05, 0.472), 0.90, 0.107, fill=True, color="#fff5f5", ec="#e53e3e", lw=1.0)
+    # 15.2 Limitations Callout Box (Positioned with enhanced internal padding)
+    box_lim = plt.Rectangle((0.05, 0.445), 0.90, 0.120, fill=True, color="#fff5f5", ec="#e53e3e", lw=1.0)
     ax.add_patch(box_lim)
-    ax.text(0.07, 0.559, "15.2 Explicit Scientific Limitations of the Tri-Heuristic Portfolio", fontsize=7.6, fontweight="bold", color="#9b2c2c", va="top")
+    ax.text(0.07, 0.550, "15.2 Explicit Scientific Limitations of the Tri-Heuristic Portfolio", fontsize=7.6, fontweight="bold", color="#9b2c2c", va="top")
     p_lim = (
         "The tri-heuristic portfolio possesses no universal worst-case approximation guarantee bounding suboptimality below 16.64% on general\n"
         "combinatorial structures (neither Dantzig density greedy, profit greedy, nor weight greedy alone guarantees a constant-factor approximation\n"
@@ -837,16 +840,16 @@ def render_page_9(pdf=None, save_img=True):
         "instance KB000888, n=10), while the maximum observed gap on subset_sum is 11.64% (reduced from 41.79% single-greedy max). In total, 5.63% of\n"
         "instances (901 / 16,000) exceed a 1.0% tolerance threshold, confirming that heuristic diversification cannot substitute for exact escalation."
     )
-    ax.text(0.07, 0.539, p_lim, fontsize=6.4, style="italic", color="#742a2a", linespacing=1.16, va="top")
+    ax.text(0.07, 0.530, p_lim, fontsize=6.3, style="italic", color="#742a2a", linespacing=1.16, va="top")
 
     # Embedded Figure 6: Portfolio vs Single Greedy
     f6_path = os.path.join(FIG_DIR, "fig6_portfolio_vs_single_greedy.png")
     if os.path.exists(f6_path):
         img6 = mpimg.imread(f6_path)
-        ax_sub2 = fig.add_axes([0.15, 0.088, 0.70, 0.345])
+        ax_sub2 = fig.add_axes([0.15, 0.082, 0.70, 0.335])
         ax_sub2.imshow(img6)
         ax_sub2.axis("off")
-    ax.text(0.50, 0.062, "Figure 6: Single Dantzig Greedy vs. Tri-Heuristic Portfolio Optimality Gaps Across All 10 Benchmark Families", fontsize=7.2, color="#4a5568", ha="center", va="top")
+    ax.text(0.50, 0.058, "Figure 6: Single Dantzig Greedy vs. Tri-Heuristic Portfolio Optimality Gaps Across All 10 Benchmark Families", fontsize=7.2, color="#4a5568", ha="center", va="top")
 
     add_header_footer(ax, "14. Routing F1 & 15. Tri-Heuristic Portfolio", 9)
     if save_img:

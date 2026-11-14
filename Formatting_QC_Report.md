@@ -145,3 +145,4 @@ The following synchronized files have been prepared and validated:
 5. **Quality Control Report:** [`Formatting_QC_Report.md`](file:///d:/knapsack/Formatting_QC_Report.md).
 
 The manuscript is completely clean, rigorously verified, free of margin overflows or formatting defects, and ready for submission to *Operations Research and Decisions (ORD)*.
+

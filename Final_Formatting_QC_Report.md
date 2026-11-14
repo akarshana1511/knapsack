@@ -175,3 +175,4 @@ The clean submission package consists of the following synchronized files:
 5. **Quality Control Report:** [`Final_Formatting_QC_Report.md`](file:///d:/knapsack/Final_Formatting_QC_Report.md).
 
 All defects have been completely eliminated. The manuscript is ready for submission to *Operations Research and Decisions*.
+

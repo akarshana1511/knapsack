@@ -96,7 +96,7 @@ def render_page_1(pdf=None, save_img=True):
         "optimization. For the 0/1 Knapsack Problem, Dantzig's density-based greedy heuristic executes in O(n log n) time but lacks an\n"
         "integer optimality guarantee. Evaluating an exactly solved and computationally verified 16,000-instance Zenodo benchmark across\n"
         "ten hardness families and dimensions n in [10, 10,000], we uncover a stark generalization paradox: while tree ensembles achieve\n"
-        "near-perfect accuracy under random splits (MAE = 0.41%, R2 = 0.989), their predictive accuracy collapses under Leave-One-Family-Out\n"
+        "excellent predictive performance under random splits (MAE = 0.41%, R2 = 0.989), their predictive performance collapses under Leave-One-Family-Out\n"
         "evaluation (MAE = 11.99%, pooled R2 = -1.42). Failures stem from adversarial ratio traps and capacity-bottleneck misrouting. To establish\n"
         "risk-averse operational deployment, we formulate an empirical reliability-aware selection policy combining pre-run features, ensemble\n"
         "dispersion uncertainty, and feature-range outlier checks. While empirical dispersion provides no theoretical safety guarantees,\n"
@@ -312,7 +312,7 @@ def render_page_4(pdf=None, save_img=True):
     
     ax.text(0.05, 0.925, "7. IN-DISTRIBUTION PREDICTIVE PERFORMANCE (13-FEATURE BASELINE)", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
     p7_text = (
-        "Under conventional random 80/20 train/test partitioning, machine learning regressors achieve outstanding accuracy.\n"
+        "Under conventional random 80/20 train/test partitioning, machine learning regressors achieve outstanding predictive performance.\n"
         "Because random partitioning interpolates across all ten hardness clusters, models easily learn density-gap mappings."
     )
     ax.text(0.05, 0.908, p7_text, fontsize=6.8, color="#2d3748", linespacing=1.20, va="top")
@@ -755,8 +755,9 @@ def render_page_8(pdf=None, save_img=True):
             cell.set_facecolor("#f8fafc")
 
     p8_note = (
-        "Explanation of Regret vs. Violation Rate: At tau = 1.0%, Violations (0.83%) measures un-escalated instances exceeding tolerance (133 / 16,000).\n"
-        "Max realized regret (4.84%) reflects max(0, gap - 1.0) for the single worst escape observed across the benchmark (5.84% on KB002585, n=30, almost_equal_weights).\n"
+        "Explanation of Max Regret & Violations: Max Regret measures maximum excess suboptimality max(0, gap - tau) on un-escalated instances;\n"
+        "for standalone non-gated baselines (tau = N/A), excess regret is evaluated relative to the common 1.0% reference tolerance: max(0, gap - 1.0%).\n"
+        "Violations (0.83%) counts un-escalated instances exceeding 1.0% tolerance (133 / 16,000; worst escape is 5.84% gap, 4.84% regret on KB002585).\n"
         "Runtime Accounting: 275.13s = 273.57s (escalated exact solver) + 1.19s (online ML pipeline) + 0.37s (Dantzig greedy on accepted instances).\n"
         "*Routing F1 of 0.5256 reflects operational Safety Classification (positive class = violation Delta > 1.0%); balanced diagnostic classification yields 0.6798.\n"
         "Baseline 13-feature model achieves 50.91% escalation, 0.0463% gap, 1.20% violations (192 instances), 279.31s time (12.65x speedup), and Safety F1 = 0.5161."
@@ -861,7 +862,7 @@ def render_page_10(pdf=None, save_img=True):
     
     ax.text(0.05, 0.925, "16. DISCUSSION & OPERATIONAL RECOMMENDATIONS", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
     disc_text = (
-        "1. The In-Distribution Illusion: High cross-validation accuracy on random 80/20 splits (R2 = 0.989) creates a false illusion of safety.\n"
+        "1. The In-Distribution Illusion: High cross-validation predictive performance on random 80/20 splits (R2 = 0.989) creates a false illusion of safety.\n"
         "   Random splits interpolate across known family clusters. In open production systems, distribution shifts across combinatorial problem\n"
         "   structures lead to negative out-of-fold explained variance (pooled R2 = -1.42).\n\n"
         "2. Empirical Uncertainty-Based Risk Screening: The results suggest that standalone point predictions should be supplemented\n"
@@ -871,12 +872,13 @@ def render_page_10(pdf=None, save_img=True):
         "   regret by escalating uncertain instances. Dispersion signals relative risk but provides no theoretical coverage guarantee.\n\n"
         "3. Algorithmic Diversity vs. Supervised Tuning: Combining complementary polynomial-time greedy heuristics provides immediate empirical immunity\n"
         "   against adversarial single-item density traps (0.00% gap on greedy_trap), where supervised regressors collapse completely.\n"
-        "   However, packing slacks on subset_sum leave non-zero regret (up to 16.64%), confirming exact escalation remains essential for strict bounds."
+        "   However, packing slacks on subset_sum leave non-zero regret (up to 11.64%), while the maximum observed portfolio gap across the full\n"
+        "   benchmark is 16.64% on small_capacity, confirming that heuristic diversification cannot substitute for exact escalation."
     )
     ax.text(0.05, 0.905, disc_text, fontsize=6.8, color="#2d3748", linespacing=1.22, va="top")
     
-    # Section 17: Conclusion
-    ax.text(0.05, 0.778, "17. CONCLUSION & FUTURE WORK", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
+    # Section 17: Conclusion (anchored at y=0.745, well below disc_text bottom at y=0.767)
+    ax.text(0.05, 0.745, "17. CONCLUSION & FUTURE WORK", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
     conc_text = (
         "In this paper, we audited and extended an empirical study on predicting greedy algorithm optimality gaps in the 0/1 Knapsack Problem\n"
         "across unseen instance families using the computationally verified 16,000-instance Zenodo benchmark. We demonstrated that standard supervised\n"
@@ -886,10 +888,10 @@ def render_page_10(pdf=None, save_img=True):
         "Concurrently, an O(n log n) tri-heuristic portfolio achieves an average suboptimality gap of 0.2368% with zero exact-solver invocations.\n"
         "Future research will investigate conformalized selection procedures with theoretical finite-sample coverage guarantees under distribution shift."
     )
-    ax.text(0.05, 0.758, conc_text, fontsize=6.8, color="#2d3748", linespacing=1.22, va="top")
+    ax.text(0.05, 0.725, conc_text, fontsize=6.8, color="#2d3748", linespacing=1.20, va="top")
     
-    # Complete 16-Reference Section
-    ax.text(0.05, 0.680, "REFERENCES", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
+    # Complete 16-Reference Section (anchored at y=0.630, well below conc_text bottom at y=0.658)
+    ax.text(0.05, 0.630, "REFERENCES", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
     refs_text = (
         "[1]  Bengio, Y., Lodi, A., & Prouvost, A. (2021). Machine learning for combinatorial optimization: A methodological tour d'horizon.\n"
         "     European Journal of Operational Research, 290(2), 405-421. https://doi.org/10.1016/j.ejor.2020.07.063\n\n"
@@ -913,7 +915,7 @@ def render_page_10(pdf=None, save_img=True):
         "[16] Xu, L., Hutter, F., Hoos, H. H., & Leyton-Brown, K. (2008). SATzilla: Portfolio-based algorithm selection for SAT.\n"
         "     Journal of Artificial Intelligence Research, 32, 565-606. https://doi.org/10.1613/jair.2490"
     )
-    ax.text(0.05, 0.660, refs_text, fontsize=6.8, color="#2d3748", linespacing=1.38, va="top")
+    ax.text(0.05, 0.610, refs_text, fontsize=6.8, color="#2d3748", linespacing=1.35, va="top")
 
     add_header_footer(ax, "16. Discussion, 17. Conclusion & References", 10)
     if save_img:

@@ -127,3 +127,4 @@ All deliverables have been compiled, synchronized, and verified across all targe
 
 4. **300 DPI High-Resolution Quality-Control Pages:**
    - [`ORD_Submission_Source/qc_pages/page_1.png` to `page_10.png`](file:///d:/knapsack/ORD_Submission_Source/qc_pages)
+

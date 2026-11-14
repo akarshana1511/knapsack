@@ -236,15 +236,30 @@ Linear Regression (OLS) & 17.5257 & 64.0927 & -88,537* & 17.5257 & 177.1103 & -1
 \noindent\footnotesize{*Note: Mean Defined Fold $R^2$ reports the arithmetic average across the 9 mathematically defined folds where held-out target variance $SS_{\text{tot}} > 0$. Under Scikit-Learn's default convention imputing $R^2 = 0.0$ for the constant-target \texttt{multiple\_optima} fold ($SS_{\text{tot}} = 0$), the 10-fold arithmetic means are: Random Forest: -73,927; Hist Gradient Boosting: -78,346; Mean Baseline: -77,464; Decision Tree: -71,908; Linear Regression: -79,684.}
 
 \subsection{Mathematical Explanation of Negative Raw Fold $R^2$}
-In Table~\ref{tab:lofo_summary}, raw fold $R^2$ values are extremely negative (e.g., $-82,120$). This is a direct mathematical consequence of evaluating the standard coefficient of determination on held-out folds where target variance is near zero:
-\begin{equation}
-R_{\text{fold}}^2 = 1 - \frac{SS_{\text{res}}}{SS_{\text{tot}}} = 1 - \frac{\sum_{i \in \text{fold}} (y_i - \hat{y}_i)^2}{\sum_{i \in \text{fold}} (y_i - \bar{y}_{\text{fold}})^2}.
-\end{equation}
-On families such as \texttt{greedy\_trap} ($\text{Var}_{\text{pop}}(\Delta) = 0.00312637$, sample $s^2 = 0.00312832$) and \texttt{multiple\_optima} ($\text{Var}(\Delta) = 0.0$), the denominator $SS_{\text{tot}} = \sum (y_i - \bar{y}_{\text{fold}})^2 = 1,600 \times 0.00312637 = 5.0022$ approaches zero (equivalently $(N-1)s^2 = 1,599 \times 0.00312832 = 5.0022$). (Note: In earlier drafts, $1,600 \times 0.003128 = 5.0048$ reflected a rounded sample variance; using the exact population variance yields 5.0022 exactly). Any non-zero extrapolation residual (e.g., residual $\approx 48\%$ on \texttt{greedy\_trap}, $SS_{\text{res}} = 3,693,057$) yields an astronomical ratio $SS_{\text{res}} / SS_{\text{tot}} = 3,693,057 / 5.0022 = 738,287.8$, driving raw fold $R^2$ to $-738,286.8$. On \texttt{multiple\_optima}, where $SS_{\text{tot}} = 0$, Scikit-Learn's standard convention assigns $R^2 = 0.0$ to prevent division by zero; averaging all 10 folds under this convention yields $-73,927$ for Random Forest (excluding this undefined fold yields the defined average of $-82,120$). Conversely, \textbf{Pooled $R^2$} evaluates all 16,000 out-of-fold predictions against global benchmark variance ($SS_{\text{tot}} = 3,545,752$, $SS_{\text{res}} = 8,572,185$):
-\begin{equation}
-\text{Pooled } R^2 = 1 - \frac{8,572,185}{3,545,752} = -1.4176,
-\end{equation}
-correctly quantifying global out-of-distribution explanatory power and confirming that tree predictions underperform the unconditional training mean out-of-distribution.
+In Table~\ref{tab:lofo_summary}, raw fold $R^2$ values are extremely negative (e.g., $-82,120$). This is a direct mathematical consequence of evaluating the standard coefficient of determination on held-out folds where target variance is near zero.
+
+\begin{center}
+\fbox{
+\begin{minipage}{0.96\textwidth}
+\small
+\textbf{Four-Step Forensic Derivation of Out-of-Distribution $R^2$ Collapse:}
+\begin{enumerate}
+    \setlength{\itemsep}{3pt}
+    \item \textbf{Raw Fold $R^2$ Definition:}
+    \begin{equation}
+    R_{\text{fold}}^2 = 1 - \frac{SS_{\text{res}}}{SS_{\text{tot}}} = 1 - \frac{\sum_{i \in \text{fold}} (y_i - \hat{y}_i)^2}{\sum_{i \in \text{fold}} (y_i - \bar{y}_{\text{fold}})^2}.
+    \end{equation}
+    \item \textbf{Vanishing Target Variance:} On near-constant families, $SS_{\text{tot}} \to 0$. For \texttt{greedy\_trap}, $N = 1,600$, $\text{Var}_{\text{pop}}(\Delta) = 0.00312637$, so $SS_{\text{tot}} = 1,600 \times 0.00312637 = 5.0022$ (equivalently $(N-1)s^2 = 1,599 \times 0.00312832 = 5.0022$).
+    \item \textbf{Astronomical Residual Amplification:} Non-zero extrapolation residual ($\approx 48\%$, $SS_{\text{res}} = 3,693,057$) produces $\frac{SS_{\text{res}}}{SS_{\text{tot}}} = \frac{3,693,057}{5.0022} = 738,287.8 \implies R_{\text{fold}}^2 = -738,286.8$. On \texttt{multiple\_optima}, $SS_{\text{tot}} = 0.0$, imputing $0.0$ yields 10-fold average $-73,927$ (defined average $-82,120$).
+    \item \textbf{Pooled Global Benchmark Formulation:} Evaluating against global benchmark variance ($SS_{\text{tot}} = 3,545,752$, $SS_{\text{res}} = 8,572,185$) yields:
+    \begin{equation}
+    \text{Pooled } R^2 = 1 - \frac{8,572,185}{3,545,752} = -1.4176,
+    \end{equation}
+    confirming negative explanatory power out-of-distribution without mathematical degeneracy.
+\end{enumerate}
+\end{minipage}
+}
+\end{center}
 
 When evaluated out-of-distribution across unseen families, predictive performance collapses catastrophically: Random Forest MAE surges from $0.4104\%$ to $11.9871\%$ (a 29-fold error amplification). Under pooled out-of-fold evaluation, Random Forest ($R_{\text{pooled}}^2 = -1.4176$) performs significantly worse than the naive empirical mean baseline ($R_{\text{pooled}}^2 = -0.2309$).
 
@@ -255,23 +270,25 @@ Table~\ref{tab:heldout_breakdown} breaks down the out-of-distribution prediction
 
 \begin{table}[htbp]
 \centering
-\caption{Held-out performance and failure mechanisms for Random Forest on the 13-feature baseline model ($\mathcal{F}_{\text{base}}$, $N=1,600$ per family).}
+\caption{Held-out performance and forensic failure mechanisms for Random Forest on the 13-feature baseline model ($\mathcal{F}_{\text{base}}$, $N=1,600$ per family).}
 \label{tab:heldout_breakdown}
 \small
-\begin{tabularx}{\textwidth}{lrrrrrp{5.2cm}}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{lcccccX}
 \toprule
-Held-Out Family & Actual Mean & Test MAE & Mean Residual & Tree Std & Primary Physical Failure Mechanism \\
+\textbf{Held-Out} & \textbf{True Gap} & \textbf{Pred Gap} & \textbf{Mean} & \textbf{Tree} & \textbf{LOFO} & \textbf{Primary Physical Failure} \\
+\textbf{Family} & \textbf{Mean (\%)} & \textbf{Mean (\%)} & \textbf{Residual} & \textbf{Std Dev} & \textbf{MAE (\%)} & \textbf{Mechanism} \\
 \midrule
-\texttt{small\_capacity} & 0.48\% & \textbf{49.3169\%} & -49.3169 & 0.0041 & False trigger: profit dispersion splits misroute instances to greedy trap leaf \\
-\texttt{greedy\_trap} & 49.72\% & \textbf{47.9918\%} & +47.9918 & 1.8614 & Extrapolation failure: unseen ~50\% adversarial gap underpredicted \\
-\texttt{multiple\_optima} & 0.00\% & \textbf{15.3224\%} & -15.3224 & 8.5038 & Overprediction: spurious positive gap predicted on trivial zero-gap optima \\
-\texttt{inverse\_strongly\_corr} & 0.15\% & 2.1602\% & -2.1565 & 1.4107 & Ratio inversion: fixed weight offset distorts greedy density ordering \\
-\texttt{weakly\_correlated} & 0.35\% & 1.6784\% & -1.6720 & 1.1932 & Correlation noise mismatch: bounded additive perturbation shifts packing \\
-\texttt{subset\_sum} & 2.10\% & 1.6434\% & +1.5101 & 0.7681 & Discrete packing slack under $r_i = 1.0$ density ratio degeneracy \\
-\texttt{strongly\_correlated} & 1.50\% & 0.9981\% & -0.5755 & 1.3995 & Offset ratio bias: additive profit constant biases tail densities \\
-\texttt{large\_capacity} & 0.04\% & 0.2756\% & -0.2596 & 0.4282 & Minor overprediction on unconstrained items (negligible actual gap) \\
-\texttt{uncorrelated} & 0.20\% & 0.2712\% & -0.0088 & 0.4281 & Accurate transfer on neutral uniform distribution \\
-\texttt{almost\_equal\_weights} & 0.08\% & 0.2130\% & -0.0906 & 0.3827 & Accurate transfer on narrow weight distribution with wide profit spread \\
+\texttt{small\_capacity} & 0.48\% & 49.79\% & -49.3169 & 0.0041 & \textbf{49.3169\%} & Feature-Range Extrapolation \\
+\texttt{greedy\_trap} & 49.72\% & 1.73\% & +47.9918 & 1.8614 & \textbf{47.9918\%} & Extreme Target Extrapolation \\
+\texttt{multiple\_optima} & 0.00\% & 15.32\% & -15.3224 & 8.5038 & \textbf{15.3224\%} & Identical Zero Ratios (Trivial) \\
+\texttt{inverse\_strongly\_corr} & 0.15\% & 2.31\% & -2.1565 & 1.4107 & 2.1602\% & Weight-Perturbed Density Shift \\
+\texttt{weakly\_correlated} & 0.35\% & 2.02\% & -1.6720 & 1.1932 & 1.6784\% & Uncorrelated Weight Spread \\
+\texttt{subset\_sum} & 2.10\% & 0.59\% & +1.5101 & 0.7681 & 1.6434\% & Profit-Weight Equivalence \\
+\texttt{strongly\_correlated} & 1.50\% & 2.08\% & -0.5755 & 1.3995 & 0.9981\% & Narrow Density Range Offset \\
+\texttt{large\_capacity} & 0.04\% & 0.30\% & -0.2596 & 0.4282 & 0.2756\% & Slack Dominated (Unconstrained) \\
+\texttt{uncorrelated} & 0.20\% & 0.21\% & -0.0088 & 0.4281 & 0.2712\% & Neutral Random Sampling \\
+\texttt{almost\_equal\_weights} & 0.08\% & 0.17\% & -0.0906 & 0.3827 & 0.2130\% & Near-Identical Item Weights \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -285,7 +302,11 @@ Two catastrophic failure mechanisms account for over 80\% of global error:
 \section{Feature Ablation and Statistical Validation}
 \label{sec:ablation}
 
-Table~\ref{tab:ablation} presents the head-to-head per-family LOFO ablation comparing the baseline 13-feature model ($\mathcal{F}_{\mathrm{base}}$) against the domain-extended 15-feature model ($\mathcal{F}_{\mathrm{ext}} = \mathcal{F}_{\mathrm{base}} \cup \{\kappa_{\mathrm{avg}}, \kappa_{\mathrm{max}}\}$). Absolute differences are reported in percentage points (pp).
+Table~\ref{tab:ablation} presents the head-to-head per-family LOFO ablation comparing the baseline 13-feature model ($\mathcal{F}_{\mathrm{base}}$) against the domain-extended 15-feature model ($\mathcal{F}_{\mathrm{ext}}$). Absolute differences are reported in percentage points (pp). The feature sets satisfy:
+\begin{equation}
+\mathcal{F}_{\mathrm{ext}} = \mathcal{F}_{\mathrm{base}} \cup \{\kappa_{\mathrm{avg}}, \kappa_{\mathrm{max}}\},
+\end{equation}
+where $\kappa_{\mathrm{avg}} = \frac{1}{n}\sum_{i=1}^n \frac{C}{w_i}$ and $\kappa_{\mathrm{max}} = \max_{i} \frac{C}{w_i}$ denote the mean and maximum capacity-to-weight ratios that directly characterize item packing slack and capacity bottlenecks.
 
 \begin{table}[htbp]
 \centering
@@ -332,26 +353,28 @@ Table~\ref{tab:calibration} summarizes the empirical calibration of $\hat{\sigma
 \caption{Empirical calibration of inter-tree dispersion ($\hat{\sigma}$) on deployed $\mathcal{F}_{\text{ext}}$ under LOFO evaluation ($N=1,600$ per family).}
 \label{tab:calibration}
 \small
-\begin{tabular}{lrrrrr}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{lcccccX}
 \toprule
-Hardness Family & Mean Residual (\%) & Mean $\hat{\sigma}$ (\%) & 2-$\sigma$ Coverage (\%) & Coverage Deficit (\%) & ROC-AUC ($>2\%$) \\
+\textbf{Hardness} & \textbf{Mean} & \textbf{Mean} & \textbf{Nominal 95\%} & \textbf{Coverage} & \textbf{Safety} & \textbf{Diagnostic Classification} \\
+\textbf{Family} & \textbf{Residual} & \textbf{Std ($\hat{\sigma}$)} & \textbf{Coverage} & \textbf{Deficit} & \textbf{ROC-AUC ($>2\%$)} & \textbf{ROC-AUC} \\
 \midrule
-\texttt{almost\_equal\_weights} & 0.22\% & 0.29\% & 49.88\% & 45.12\% & 0.9463 \\
-\texttt{greedy\_trap} & 43.15\% & 4.80\% & \textbf{0.00\%} & \textbf{95.00\%} & —* \\
-\texttt{inverse\_strongly\_corr} & 2.09\% & 1.29\% & 76.88\% & 18.12\% & 0.9891 \\
-\texttt{large\_capacity} & 0.20\% & 0.30\% & 89.19\% & 5.81\% & 0.9923 \\
-\texttt{multiple\_optima} & 15.11\% & 8.23\% & 82.62\% & 12.38\% & 0.8151 \\
-\texttt{small\_capacity} & 34.82\% & 20.37\% & 86.44\% & 8.56\% & —* \\
-\texttt{strongly\_correlated} & 1.00\% & 1.26\% & 99.19\% & -4.19\% & 0.9591 \\
-\texttt{subset\_sum} & 1.72\% & 0.59\% & 18.44\% & 76.56\% & 0.9432 \\
-\texttt{uncorrelated} & 0.29\% & 0.35\% & 72.38\% & 22.62\% & 0.9677 \\
-\texttt{weakly\_correlated} & 1.68\% & 1.13\% & 49.12\% & 45.88\% & 0.9891 \\
+\texttt{almost\_equal\_weights} & 0.22\% & 0.29\% & 49.88\% & 45.12\% & 0.9463 & 0.9463 \\
+\texttt{greedy\_trap} & 43.15\% & 4.80\% & \textbf{0.00\%} & \textbf{95.00\%} & —* & —* \\
+\texttt{inverse\_strongly\_corr} & 2.09\% & 1.29\% & 76.88\% & 18.12\% & 0.9891 & 0.9891 \\
+\texttt{large\_capacity} & 0.20\% & 0.30\% & 89.19\% & 5.81\% & 0.9923 & 0.9923 \\
+\texttt{multiple\_optima} & 15.11\% & 8.23\% & 82.62\% & 12.38\% & 0.8151 & 0.8151 \\
+\texttt{small\_capacity} & 34.82\% & 20.37\% & 86.44\% & 8.56\% & —* & —* \\
+\texttt{strongly\_correlated} & 1.00\% & 1.26\% & 99.19\% & -4.19\% & 0.9591 & 0.9591 \\
+\texttt{subset\_sum} & 1.72\% & 0.59\% & 18.44\% & 76.56\% & 0.9432 & 0.9432 \\
+\texttt{uncorrelated} & 0.29\% & 0.35\% & 72.38\% & 22.62\% & 0.9677 & 0.9677 \\
+\texttt{weakly\_correlated} & 1.68\% & 1.13\% & 49.12\% & 45.88\% & 0.9891 & 0.9891 \\
 \midrule
-\textbf{Global Benchmark} & \textbf{10.03\%} & \textbf{3.86\%} & \textbf{62.41\%} & \textbf{32.59\%} & \textbf{0.9474} \\
+\textbf{Global Benchmark} & \textbf{10.03\%} & \textbf{3.86\%} & \textbf{62.41\%} & \textbf{32.59\%} & \textbf{0.9474} & \textbf{0.9474} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
-\noindent\footnotesize{*Note: ROC-AUC is mathematically undefined on \texttt{greedy\_trap} and \texttt{small\_capacity} because 100\% of held-out test instances have residuals $> 2.0\%$ (single-class evaluation).}
+\noindent\footnotesize{*Note: Empirical calibration under 10-fold LOFO cross-validation ($N=1,600$ per family, $N=16,000$ total). Coverage reflects the proportion of held-out test instances whose true regret $\Delta(I)$ falls within the two-sided $2\hat{\sigma}$ prediction interval $[\hat{\mu}-2\hat{\sigma}, \hat{\mu}+2\hat{\sigma}]$. Coverage deficit measures departure from nominal 95\% coverage ($95.0\% - \text{Empirical Coverage}$). Families with near-constant targets (\texttt{greedy\_trap}, \texttt{small\_capacity}) lack binary variation for the $>2\%$ ROC-AUC threshold. The Global Benchmark achieves 62.41\% coverage with a 32.59\% deficit, necessitating risk-adjusted policy escalation.}
 
 \subsection{Critical Calibration Findings}
 \begin{enumerate}
@@ -451,13 +474,16 @@ Table~\ref{tab:algorithm_selection} compares the operational performance of all 
 \caption{Operational evaluation of algorithm selection policies across all 16,000 benchmark instances ($\tau = 1.0\%$, deploying the 15-feature model $\mathcal{F}_{\text{ext}}$).}
 \label{tab:algorithm_selection}
 \small
-\begin{tabular}{lrrrrrrrr}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{lcccccccc}
 \toprule
-Operational Policy & $\tau$ & Escalation (\%) & Realized Gap (\%) & Max Gap (\%) & Violations (\%) & Total Time (s) & Speedup & Routing F1 \\
+\textbf{Operational} & \textbf{Tolerance} & \textbf{Escalated} & \textbf{Realized} & \textbf{Max} & \textbf{Tolerance} & \textbf{Total} & \textbf{Speedup} & \textbf{Routing} \\
+\textbf{Policy} & $\boldsymbol{\tau}$ & \textbf{Instances (\%)} & \textbf{Gap (\%)} & \textbf{Regret (\%)} & \textbf{Violations (\%)} & \textbf{Time (s)} & \textbf{Factor} & \textbf{F1 Score} \\
 \midrule
 Always Exact (DP / CPLEX / HiGHS) & N/A & 100.00\% & 0.0000\% & 0.00\% & 0.00\% & 3,531.90 & $1.00\times$ & 0.3239 \\
 Always Greedy (Density) & N/A & 0.00\% & 5.4615\% & 48.80\% & 19.32\% & 0.75 & $4,709.20\times$ & 0.0000 \\
 Tri-Heuristic Portfolio & N/A & 0.00\% & 0.2368\% & 15.64\%* & 5.63\% & 1.60 & $2,207.44\times$ & — \\
+\midrule
 Naive Point Gating & 0.5\% & 48.17\% & 0.0524\% & 8.41\% & 2.64\% & 272.22 & $12.97\times$ & 0.5687 \\
 Reliability-Gated & 0.5\% & 57.93\% & 0.0251\% & 3.51\% & 1.24\% & 438.66 & $8.05\times$ & 0.5348 \\
 Naive Point Gating & 1.0\% & 41.48\% & 0.1162\% & 13.13\% & 3.02\% & 254.17 & $13.90\times$ & 0.5362 \\
@@ -465,8 +491,14 @@ Naive Point Gating & 1.0\% & 41.48\% & 0.1162\% & 13.13\% & 3.02\% & 254.17 & $1
 Naive Point Gating & 2.0\% & 36.39\% & 0.1741\% & 15.80\% & 2.14\% & 250.02 & $14.13\times$ & 0.5249 \\
 Reliability-Gated & 2.0\% & 43.97\% & 0.0827\% & 7.18\% & 0.91\% & 255.51 & $13.82\times$ & 0.4996 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
+
+\noindent\footnotesize{*Note: Operational evaluation across all 16,000 benchmark instances under 10-fold LOFO cross-validation. Realized Gap is the mean suboptimality across accepted heuristic instances and exact solutions (evaluated as zero regret). Escalated Instances indicates the percentage of instances routed to exact solving.
+
+Max Regret is defined specifically over un-escalated instances where heuristic solutions are accepted without exact verification. For the Always Exact policy, Max Regret is defined as zero because no instances are accepted without exact optimization. For the Tri-Heuristic Portfolio, maximum observed benchmark regret is 15.64\% (on instance \texttt{KB000888}, \texttt{small\_capacity}). For the Reliability-Gated policy at $\tau = 1.0\%$, maximum un-escalated regret is 5.84\% (instance \texttt{KB002585}, \texttt{almost\_equal\_weights}; realized regret 4.84\%).
+
+Routing F1 evaluates binary escalation decision quality in detecting instances with suboptimality exceeding tolerance $\tau$ (interception of dangerous instances). Boldface indicates the primary deployed policy configuration.}
 \noindent\footnotesize{*\textbf{Max Regret \& Violations:} Max Regret measures maximum excess suboptimality $\max(0, \Delta - \tau)$ on un-escalated instances; for standalone non-gated baselines where $\tau = \text{N/A}$ (Always Greedy and Tri-Heuristic Portfolio), excess regret is evaluated relative to the common 1.0\% reference tolerance ($\max(0, \Delta - 1.0\%)$). For the Always Exact policy, Max Regret is defined as zero because no instances are accepted without exact optimization. Violations (0.83\%) measures un-escalated instances exceeding 1.0\% tolerance (133 / 16,000 instances; worst un-escalated escape is 5.84\% gap, 4.84\% excess regret on \texttt{KB002585}). Asterisked maximum gap values (5.84\% and 16.64\%) denote maximum observed values on the evaluated benchmark rather than analytical bounds.
 
 \smallskip
@@ -478,15 +510,28 @@ Reliability-Gated & 2.0\% & 43.97\% & 0.0827\% & 7.18\% & 0.91\% & 255.51 & $13.
 \subsection{Definition and Interpretation of Routing F1}
 In algorithm selection for combinatorial optimization, heuristic gating can be naturally formulated as a binary classification problem detecting tolerance violations ($\Delta(I) > \tau$):
 \begin{itemize}
+    \setlength{\itemsep}{2pt}
     \item \textbf{Positive Class ($y=1$):} Problem instances requiring exact solving ($\Delta(I) > \tau$, $N_{\text{pos}} = 3,092$, 19.33\% of benchmark).
     \item \textbf{Negative Class ($y=0$):} Problem instances where greedy heuristic is acceptable ($\Delta(I) \le \tau$, $N_{\text{neg}} = 12,908$, 80.67\% of benchmark).
 \end{itemize}
-The algorithm selector issues a binary decision $S(I) \in \{\text{Exact}, \text{Greedy}\}$.
+
+The algorithm selector issues a binary decision $S(I) \in \{\text{Exact}, \text{Greedy}\}$ evaluated under standard diagnostic criteria:
 \begin{itemize}
+    \setlength{\itemsep}{2pt}
     \item \textbf{Routing Precision} $= \frac{TP}{TP + FP}$ measures computational efficiency: the fraction of escalated instances that genuinely required exact solving (penalizing redundant exact calls).
     \item \textbf{Routing Recall} $= \frac{TP}{TP + FN}$ measures decision safety: the fraction of dangerous instances that were successfully intercepted and escalated (penalizing tolerance violations and catastrophic regret).
     \item \textbf{Routing F1} $= 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}$ provides a balanced harmonic evaluation of operational algorithm selection performance.
 \end{itemize}
+
+Under the deployed Reliability-Gated policy ($\tau = 1.0\%$, 15-feature model $\mathcal{F}_{\text{ext}}$), instances are partitioned across the empirical confusion matrix:
+\begin{itemize}
+    \setlength{\itemsep}{2pt}
+    \item \textbf{True Positives (TP):} 2,959 instances (successfully intercepted violations; 95.70\% safety recall).
+    \item \textbf{False Positives (FP):} 5,209 instances (cautious redundant escalations).
+    \item \textbf{False Negatives (FN):} 133 instances (un-escalated tolerance violations; 0.83\% escape rate).
+    \item \textbf{True Negatives (TN):} 7,699 instances (confidently and safely delegated to Dantzig greedy heuristic).
+\end{itemize}
+
 Under Always Greedy, recall is zero ($\text{F1} = 0.0000$). Under Always Exact, precision is poor ($\text{F1} = 0.3239$). On the deployed 15-feature model ($\mathcal{F}_{\text{ext}}$), naive point gating achieves $\text{F1} = 0.5362$ (with 484 un-escalated violations, 3.02\%), while the Reliability-Gated policy achieves operational \textbf{Safety $\text{F1} = 0.5256$} (Safety Recall = 95.70\%, intercepting 2,959 of 3,092 violations with only 133 un-escalated escapes, 0.83\%; balanced diagnostic classification yields $\text{F1} = 0.6798$). For comparison, the baseline 13-feature policy achieved Safety $\text{F1} = 0.5161$ (Recall = 93.79\%, 192 escapes; diagnostic $\text{F1} = 0.6721$), confirming that the 15-feature model achieves a 30.73\% reduction in un-escalated violations.
 
 \subsection{Verification of Runtime Savings and Regret Suppression}

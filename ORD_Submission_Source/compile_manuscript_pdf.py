@@ -292,9 +292,9 @@ def render_page_4(pdf=None, save_img=True):
     )
     ax.text(0.05, 0.926, textwrap.fill(p7_raw, width=115), fontsize=7.6, color="#2d3748", linespacing=1.16, va="top")
 
-    # Table 2 with dedicated breathing room above
+    # Table 2 with dedicated breathing room above and below title
     t2_title = "Table 2: In-Distribution Performance Across 5 Seeds on 13-Feature Baseline F_base (80/20 Random Partitioning)"
-    ax.text(0.05, 0.872, t2_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.878, t2_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
     data_t2 = [
         ["Random Forest", "0.4104 +/- 0.0231", "[0.3818, 0.4391]", "1.5663 +/- 0.0911", "0.9887 +/- 0.0014"],
         ["Hist Gradient Boosting", "0.4357 +/- 0.0253", "[0.4042, 0.4671]", "1.5074 +/- 0.0699", "0.9895 +/- 0.0011"],
@@ -304,7 +304,7 @@ def render_page_4(pdf=None, save_img=True):
     ]
     col_t2 = ["Model Architecture", "MAE (%) +/- Std", "95% CI for MAE", "RMSE (%) +/- Std", "R2 +/- Std"]
     col_w_t2 = [0.26, 0.19, 0.19, 0.18, 0.18]
-    tab2 = ax.table(cellText=data_t2, colLabels=col_t2, colWidths=col_w_t2, loc="upper left", bbox=[0.05, 0.760, 0.90, 0.094])
+    tab2 = ax.table(cellText=data_t2, colLabels=col_t2, colWidths=col_w_t2, loc="upper left", bbox=[0.05, 0.766, 0.90, 0.094])
     tab2.auto_set_font_size(False)
     tab2.set_fontsize(7.2)
     for k, cell in tab2.get_celld().items():
@@ -315,16 +315,16 @@ def render_page_4(pdf=None, save_img=True):
         elif k[0] % 2 == 0:
             cell.set_facecolor("#f8fafc")
 
-    ax.text(0.05, 0.744, "8. THE GENERALIZATION PARADOX: OUT-OF-DISTRIBUTION COLLAPSE", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.748, "8. THE GENERALIZATION PARADOX: OUT-OF-DISTRIBUTION COLLAPSE", fontsize=10.5, fontweight="bold", color="#0f2942", va="top")
     p8_raw = (
         "When evaluated under 10-fold Leave-One-Family-Out (LOFO) cross-validation on F_base, predictive performance collapses catastrophically. "
         "Random Forest MAE surges from 0.4104% to 11.9871% (a 29-fold error amplification), with Pooled R2 dropping to -1.4176."
     )
-    ax.text(0.05, 0.728, textwrap.fill(p8_raw, width=115), fontsize=7.6, color="#2d3748", linespacing=1.16, va="top")
+    ax.text(0.05, 0.732, textwrap.fill(p8_raw, width=115), fontsize=7.6, color="#2d3748", linespacing=1.16, va="top")
 
-    # Table 3 with dedicated breathing room above
+    # Table 3 with dedicated breathing room above and below title, and widened Column 4 (0.21)
     t3_title = "Table 3: Leave-One-Family-Out Cross-Validation on Baseline 13-Feature Space F_base (K = 10 Folds)"
-    ax.text(0.05, 0.674, t3_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.684, t3_title, fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
     data_t3 = [
         ["Hist Gradient Boosting", "8.1735%", "9.7339%", "-87,052*", "8.1735%", "17.5985%", "-0.3975"],
         ["Mean Baseline (Dummy)", "10.0851%", "10.1884%", "-86,071*", "10.0851%", "16.5160%", "-0.2309"],
@@ -333,8 +333,8 @@ def render_page_4(pdf=None, save_img=True):
         ["Linear Regression (OLS)", "17.5257%", "64.0927%", "-88,537*", "17.5257%", "177.1103%", "-140.5465"]
     ]
     col_t3 = ["Model Architecture", "Fold MAE", "Fold RMSE", "Mean Defined Fold R2*", "Pooled MAE", "Pooled RMSE", "Pooled R2"]
-    col_w_t3 = [0.24, 0.12, 0.13, 0.16, 0.12, 0.12, 0.11]
-    tab3 = ax.table(cellText=data_t3, colLabels=col_t3, colWidths=col_w_t3, loc="upper left", bbox=[0.05, 0.562, 0.90, 0.094])
+    col_w_t3 = [0.21, 0.11, 0.11, 0.21, 0.12, 0.12, 0.12]
+    tab3 = ax.table(cellText=data_t3, colLabels=col_t3, colWidths=col_w_t3, loc="upper left", bbox=[0.05, 0.572, 0.90, 0.094])
     tab3.auto_set_font_size(False)
     tab3.set_fontsize(7.2)
     for k, cell in tab3.get_celld().items():
@@ -346,7 +346,7 @@ def render_page_4(pdf=None, save_img=True):
             cell.set_facecolor("#f8fafc")
 
     # Enlarged Derivation Box 8.1 - Enhanced Font Size (8.0pt) and Line Spacing (1.20)
-    box_r2_top = 0.548
+    box_r2_top = 0.556
     box_r2_h = 0.256
     box_r2_bottom = box_r2_top - box_r2_h
     box_r2 = plt.Rectangle((0.05, box_r2_bottom), 0.895, box_r2_h, fill=True, color="#fffaf0", ec="#dd6b20", lw=1.0)
@@ -377,8 +377,8 @@ def render_page_4(pdf=None, save_img=True):
         f2_path = os.path.join(WORKSPACE_ROOT, "figures", "fig2_in_vs_out_mae.png")
     if os.path.exists(f2_path):
         img2 = mpimg.imread(f2_path)
-        fig2_h = 0.200
-        fig2_bottom = box_r2_bottom - 0.010 - fig2_h
+        fig2_h = 0.205
+        fig2_bottom = box_r2_bottom - 0.012 - fig2_h
         ax_sub = fig.add_axes([0.12, fig2_bottom, 0.76, fig2_h])
         ax_sub.imshow(img2)
         ax_sub.axis("off")

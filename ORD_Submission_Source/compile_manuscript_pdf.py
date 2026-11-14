@@ -94,18 +94,18 @@ def render_page_1(pdf=None, save_img=True):
     abs_p = (
         "Predicting heuristic solution quality prior to execution is essential for automated algorithm selection in combinatorial\n"
         "optimization. For the 0/1 Knapsack Problem, Dantzig's density-based greedy heuristic executes in O(n log n) time but lacks an\n"
-        "integer optimality guarantee. Evaluating the certified 16,000-instance Zenodo benchmark across ten hardness families and\n"
-        "dimensions n in [10, 10,000], we uncover a stark generalization paradox: while tree ensembles achieve near-perfect accuracy under\n"
-        "random splits (MAE = 0.41%, R2 = 0.989), their predictive accuracy collapses under Leave-One-Family-Out evaluation (MAE = 11.99%,\n"
-        "pooled R2 = -1.42). Failures stem from adversarial ratio traps and capacity-bottleneck misrouting. To establish risk-averse operational\n"
-        "deployment, we formulate an empirical reliability-aware selection policy combining pre-run features, ensemble dispersion uncertainty,\n"
-        "and feature-range outlier checks. While empirical dispersion provides no formal safety guarantees, at a 1.0% tolerance on the\n"
-        "evaluated benchmark, the deployed 15-feature policy reduces mean realized suboptimality to 0.0370% (0.0463% on the 13-feature baseline)\n"
-        "and curbs tolerance violations to 0.83% (133 / 16,000 instances)—cut from 3.02% under 15-feature naive point gating, 1.20% (192 instances)\n"
-        "on the 13-feature baseline policy, and 8.46% under 13-feature naive point gating—saving 92.21% of wall-clock time over exact solving\n"
-        "(12.84x speedup). Concurrently, an O(n log n) tri-heuristic portfolio achieves a 0.24% average gap on the benchmark with zero exact invocations."
+        "integer optimality guarantee. Evaluating an exactly solved and computationally verified 16,000-instance Zenodo benchmark across\n"
+        "ten hardness families and dimensions n in [10, 10,000], we uncover a stark generalization paradox: while tree ensembles achieve\n"
+        "near-perfect accuracy under random splits (MAE = 0.41%, R2 = 0.989), their predictive accuracy collapses under Leave-One-Family-Out\n"
+        "evaluation (MAE = 11.99%, pooled R2 = -1.42). Failures stem from adversarial ratio traps and capacity-bottleneck misrouting. To establish\n"
+        "risk-averse operational deployment, we formulate an empirical reliability-aware selection policy combining pre-run features, ensemble\n"
+        "dispersion uncertainty, and feature-range outlier checks. While empirical dispersion provides no theoretical safety guarantees,\n"
+        "at a 1.0% tolerance, the deployed 15-feature policy achieves a 0.0370% mean realized gap with 0.83% tolerance violations (133 / 16,000\n"
+        "instances), outperforming the 13-feature baseline policy (0.0463% gap, 1.20% violations). In comparison, naive point gating yields\n"
+        "3.02% violations with 15 features and 8.46% with 13 features. The deployed policy saves 92.21% of wall-clock time over exact solving\n"
+        "(12.84x speedup, 275.13s runtime). Concurrently, an O(n log n) tri-heuristic portfolio achieves a 0.24% average gap with zero exact calls."
     )
-    ax.text(0.07, 0.788, abs_p, fontsize=6.7, color="#2d3748", linespacing=1.17, va="top")
+    ax.text(0.07, 0.788, abs_p, fontsize=6.6, color="#2d3748", linespacing=1.17, va="top")
     ax.text(0.07, 0.655, "Keywords: 0/1 knapsack problem, algorithm selection, decision support systems, distribution shift, uncertainty quantification.", fontsize=6.8, style="italic", color="#4a5568", va="top")
     
     # Section 1: Introduction
@@ -126,8 +126,8 @@ def render_page_1(pdf=None, save_img=True):
         "to an exact backend. However, standard machine learning assumes training and test workloads originate from identical distributions.\n"
         "In operational reality, instances undergo structural distribution shifts (Smith-Miles and Bowly 2021). This motivates our research:\n\n"
         "Research Question (RQ1): Can pre-run instance features reliably predict greedy heuristic optimality gaps on 0/1 knapsack\n"
-        "families excluded from training, and can predictive uncertainty support safe algorithm selection under distribution shift?\n\n"
-        "Contributions: We evaluate the certified 16,000-instance benchmark (Williams 2026), reveal the Generalization Paradox under LOFO\n"
+        "families excluded from training, and can predictive uncertainty support risk-aware algorithm selection under distribution shift?\n\n"
+        "Contributions: We evaluate an exactly solved and computationally verified 16,000-instance benchmark (Williams 2026), reveal the Generalization Paradox under LOFO\n"
         "cross-validation, identify two root physical failure modes, and formulate a reliability-aware algorithm selection policy that combines\n"
         "pre-run features, ensemble dispersion uncertainty, and feature-range outlier detection to support risk-aware heuristic deployment through empirical uncertainty screening and exact-solver escalation."
     )
@@ -169,7 +169,7 @@ def render_page_2(pdf=None, save_img=True):
     p3_text = (
         "Let I = <n, C, w, p> denote a 0/1 KP instance with item weights w in (Z+)^n, profits p in (Z+)^n, and knapsack capacity C in Z+.\n"
         "• Exact Optimization & Certification: Exact solvers find binary vector x* in {0, 1}^n maximizing OPT(I) = sum(p_i * x_i*) s.t. sum(w_i * x_i*) <= C.\n"
-        "  Exact solutions are certified by dynamic programming (numpy-dp-v1, 11,877 instances) and branch-and-cut linear\n"
+        "  Exact solutions are computationally verified by dynamic programming (numpy-dp-v1, 11,877 instances) and branch-and-cut linear\n"
         "  programming via CPLEX 22.1.1 (4,122 instances) and HiGHS 1.11.0 (1 instance, KB012522).\n"
         "• Dantzig Efficiency-Ordered Greedy Heuristic: Sorts items by density ratios r_i = p_i / w_i (r_(1) >= ... >= r_(n)) in O(n log n), yielding feasible profit G_d(I).\n"
         "• Target Metric & Zero-Optimum Convention: Optimality gap is Delta(I) = 100 * (OPT - G_d) / OPT (0.0% if OPT = 0). Instance KB000838 has C < min(w_i),\n"
@@ -179,8 +179,8 @@ def render_page_2(pdf=None, save_img=True):
     
     ax.text(0.05, 0.825, "4. THE 16,000-INSTANCE ZENODO BENCHMARK DATASET", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
     p4_text = (
-        "4.1 Benchmark Structure & Factorial Design: We evaluate the certified 16,000-instance benchmark deposited on Zenodo (Williams 2026,\n"
-        "DOI: 10.5281/zenodo.21976185): 16 Dimensions (n in [10, 10,000]) x 10 Hardness Families x 100 Replicates = 16,000 Certified Instances with exact integer optima."
+        "4.1 Benchmark Structure & Factorial Design: We evaluate the computationally verified 16,000-instance benchmark deposited on Zenodo (Williams 2026,\n"
+        "DOI: 10.5281/zenodo.21976185): 16 Dimensions (n in [10, 10,000]) x 10 Hardness Families x 100 Replicates = 16,000 Computationally Verified Instances with exact integer optima."
     )
     ax.text(0.05, 0.807, p4_text, fontsize=6.7, color="#2d3748", linespacing=1.18, va="top")
     
@@ -269,7 +269,8 @@ def render_page_3(pdf=None, save_img=True):
         "  kappa_avg = C / mu_w = (n * C) / sum(w_i),     kappa_max = C / w_max.\n"
         "  These physical ratios supply explicit capacity grounding, allowing tree splitters to isolate tight capacities from traps.\n\n"
         "Complexity & Leakage Audit: All 15 features are computable in strictly O(n) streaming time via a single pass (65.1 microsec per instance).\n"
-        "Correlation audits against the target variable confirm certified zero data leakage across all candidate descriptors."
+        "No target-derived variables or solver-dependent information are used in feature construction. All features are extracted\n"
+        "from the unsolved instance before heuristic or exact optimization."
     )
     ax.text(0.05, 0.748, feat_text, fontsize=6.8, color="#2d3748", linespacing=1.20, va="top")
     
@@ -279,7 +280,7 @@ def render_page_3(pdf=None, save_img=True):
         "6.1 Three Provenance Categories: To establish unambiguous scientific provenance, all reported results are partitioned into:\n"
         "• Category 1 (Original Baselines): Historical single-seed exploratory runs reported in preliminary drafts.\n"
         "• Category 2 (Diagnostic Runs): Intermediate ablations evaluating alternative architectures, split seeds, and loss metrics.\n"
-        "• Category 3 (Final Validated Multi-Seed Authoritative Results): Multi-seed replicated results on certified benchmark data.\n\n"
+        "• Category 3 (Final Validated Multi-Seed Authoritative Results): Multi-seed replicated results on computationally verified benchmark data.\n\n"
         "6.2 Evaluated Model Architectures & Hyperparameters: We benchmark five supervised learning architectures in scikit-learn:\n"
         "• Random Forest Regressor: Ensemble of M=100 unpruned CART trees, bootstrap aggregation, MSE split criterion, random_state=seed.\n"
         "• HistGradientBoosting: 100 iterations, learning rate eta=0.1, 255 histogram bins, early stopping disabled, random_state=seed.\n"
@@ -611,7 +612,7 @@ def render_page_7(pdf=None, save_img=True):
     p12_text = (
         "12.1 Deployment Configuration: The operational policy deploys the verified 15-feature domain model (F_ext). Augmenting baseline moments\n"
         "with capacity bottleneck ratios (kappa_avg, kappa_max) provides essential capacity grounding, slashing error by 14.50 pp on small_capacity\n"
-        "and 4.84 pp on greedy_trap. Online extraction requires strictly O(n) streaming time (65.1 microsec/instance), with certified zero data leakage.\n\n"
+        "and 4.84 pp on greedy_trap. Online extraction requires strictly O(n) streaming time (65.1 microsec/instance), with no target or solver leakage.\n\n"
         "12.2 Three-Tier Mathematical Decision Logic: Let tau >= 0 denote the user tolerance threshold (e.g. tau = 1.0%). For training set D_train, we define\n"
         "the coordinate-wise training bounding box [L_j, U_j] for j in {1, ..., 15}: L_j = min_{i in D_train} x_{i,j}, U_j = max_{i in D_train} x_{i,j}.\n"
         "The feature-range outlier check flags instances outside this box: O(I) = 1 if exists j such that x_j(I) < L_j or x_j(I) > U_j (this is an axis-aligned\n"
@@ -863,10 +864,11 @@ def render_page_10(pdf=None, save_img=True):
         "1. The In-Distribution Illusion: High cross-validation accuracy on random 80/20 splits (R2 = 0.989) creates a false illusion of safety.\n"
         "   Random splits interpolate across known family clusters. In open production systems, distribution shifts across combinatorial problem\n"
         "   structures lead to negative out-of-fold explained variance (pooled R2 = -1.42).\n\n"
-        "2. Empirical Uncertainty-Based Risk Screening: Algorithm selectors must never deploy standalone point predictions without dispersion gating.\n"
-        "   While inter-tree dispersion sigma_hat exhibits an empirical coverage deficit (62.41% on F_ext vs. 55.39% on F_base, deficits of 32.59 pp\n"
-        "   and 39.61 pp below nominal 95%), it provides an effective relative risk filter (ROC-AUC = 0.9474 on F_ext, 0.6685 on F_base) that mitigates\n"
-        "   catastrophic regret by escalating uncertain instances. Dispersion signals relative risk but provides no theoretical coverage guarantee.\n\n"
+        "2. Empirical Uncertainty-Based Risk Screening: The results suggest that standalone point predictions should be supplemented\n"
+        "   by uncertainty-based risk screening when deploying algorithm selectors under structural distribution shift. While inter-tree dispersion\n"
+        "   sigma_hat exhibits an empirical coverage deficit (62.41% on F_ext vs. 55.39% on F_base, deficits of 32.59 pp and 39.61 pp below\n"
+        "   nominal 95%), it provides an effective relative risk filter (ROC-AUC = 0.9474 on F_ext, 0.6685 on F_base) that mitigates catastrophic\n"
+        "   regret by escalating uncertain instances. Dispersion signals relative risk but provides no theoretical coverage guarantee.\n\n"
         "3. Algorithmic Diversity vs. Supervised Tuning: Combining complementary polynomial-time greedy heuristics provides immediate empirical immunity\n"
         "   against adversarial single-item density traps (0.00% gap on greedy_trap), where supervised regressors collapse completely.\n"
         "   However, packing slacks on subset_sum leave non-zero regret (up to 16.64%), confirming exact escalation remains essential for strict bounds."
@@ -877,7 +879,7 @@ def render_page_10(pdf=None, save_img=True):
     ax.text(0.05, 0.778, "17. CONCLUSION & FUTURE WORK", fontsize=8.5, fontweight="bold", color="#0f2942", va="top")
     conc_text = (
         "In this paper, we audited and extended an empirical study on predicting greedy algorithm optimality gaps in the 0/1 Knapsack Problem\n"
-        "across unseen instance families using the certified 16,000-instance Zenodo benchmark. We demonstrated that standard supervised\n"
+        "across unseen instance families using the computationally verified 16,000-instance Zenodo benchmark. We demonstrated that standard supervised\n"
         "regressors suffer severe out-of-distribution failure under family shift. To overcome this limitation, we formulated and validated a\n"
         "reliability-aware algorithm selection policy that slashes realized suboptimality to 0.0370% and tolerance violations to 0.83%\n"
         "(133 / 16,000 instances) while achieving a 92.21% net wall-clock time reduction (12.84x speedup, 275.13s runtime) on the benchmark.\n"

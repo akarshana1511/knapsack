@@ -33,7 +33,7 @@
 \maketitle
 
 \begin{abstract}
-Predicting heuristic solution quality prior to execution is essential for automated algorithm selection in combinatorial optimization. For the 0/1 Knapsack Problem, Dantzig's density-based greedy heuristic executes in $O(n \log n)$ time but lacks an integer optimality guarantee. Evaluating the certified 16,000-instance Zenodo benchmark across ten hardness families and dimensions $n \in [10, 10000]$, we uncover a stark generalization paradox: while tree ensembles achieve near-perfect accuracy under random splits ($\text{MAE} = 0.41\%$, $R^2 = 0.989$), their predictive accuracy collapses under Leave-One-Family-Out evaluation ($\text{MAE} = 11.99\%$, pooled $R^2 = -1.42$). Failures stem from adversarial ratio traps and capacity-bottleneck misrouting. To establish risk-averse operational deployment, we formulate an empirical reliability-aware selection policy combining pre-run features, ensemble dispersion uncertainty, and feature-range outlier checks. While empirical dispersion provides no formal safety guarantees, at a 1.0\% tolerance on the evaluated benchmark, the deployed 15-feature policy reduces mean realized suboptimality to 0.0370\% (0.0463\% on the 13-feature baseline) and curbs tolerance violations to 0.83\% (133 / 16,000 instances)---cut from 3.02\% under 15-feature naive point gating, 1.20\% (192 instances) on the 13-feature baseline policy, and 8.46\% under 13-feature naive point gating---saving 92.21\% of wall-clock time over exact solving (12.84x speedup). Concurrently, an $O(n \log n)$ tri-heuristic portfolio achieves a 0.24\% average gap on the benchmark with zero exact invocations.
+Predicting heuristic solution quality prior to execution is essential for automated algorithm selection in combinatorial optimization. For the 0/1 Knapsack Problem, Dantzig's density-based greedy heuristic executes in $O(n \log n)$ time but lacks an integer optimality guarantee. Evaluating an exactly solved and computationally verified 16,000-instance Zenodo benchmark across ten hardness families and dimensions $n \in [10, 10000]$, we uncover a stark generalization paradox: while tree ensembles achieve near-perfect accuracy under random splits ($\text{MAE} = 0.41\%$, $R^2 = 0.989$), their predictive accuracy collapses under Leave-One-Family-Out evaluation ($\text{MAE} = 11.99\%$, pooled $R^2 = -1.42$). Failures stem from adversarial ratio traps and capacity-bottleneck misrouting. To establish risk-averse operational deployment, we formulate an empirical reliability-aware selection policy combining pre-run features, ensemble dispersion uncertainty, and feature-range outlier checks. While empirical dispersion provides no theoretical safety guarantees, at a 1.0\% tolerance, the deployed 15-feature policy achieves a 0.0370\% mean realized gap with 0.83\% tolerance violations (133 / 16,000 instances), outperforming the 13-feature baseline policy (0.0463\% gap, 1.20\% violations). In comparison, naive point gating yields 3.02\% violations with 15 features and 8.46\% with 13 features. The deployed policy saves 92.21\% of wall-clock time over exact solving (12.84x speedup, 275.13 s total runtime). Concurrently, an $O(n \log n)$ tri-heuristic portfolio achieves a 0.24\% average gap on the benchmark with zero exact invocations.
 \end{abstract}
 
 \textbf{Keywords:} 0/1 knapsack problem, algorithm selection, decision support systems, distribution shift, uncertainty quantification.
@@ -53,10 +53,10 @@ To arbitrate between exact methods and fast heuristics, researchers have develop
 
 However, standard machine learning paradigms assume that training and deployment workloads originate from identical distributions (independent and identically distributed, i.i.d.). In operational reality, incoming instances undergo structural distribution shifts driven by changing supply constraints, novel item distributions, or adversarial perturbations~\cite{smithmiles2021revisiting}. This motivates our central research question:
 \begin{quote}
-\textbf{Research Question:} \textit{Can pre-run instance features reliably predict greedy heuristic optimality gaps on 0/1 knapsack families excluded from training, and can predictive uncertainty support safe algorithm selection under distribution shift?}
+\textbf{Research Question:} \textit{Can pre-run instance features reliably predict greedy heuristic optimality gaps on 0/1 knapsack families excluded from training, and can predictive uncertainty support risk-aware algorithm selection under distribution shift?}
 \end{quote}
 
-In this paper, we conduct an extensive scientific investigation on the certified 16,000-instance Zenodo benchmark~\cite{williams2026knapsack}. We uncover an acute generalization paradox: models achieving near-perfect in-distribution accuracy collapse completely out-of-distribution. To resolve this vulnerability, we establish and validate a reliability-aware algorithm selection framework that combines pre-run features, ensemble dispersion uncertainty, and a feature-range outlier check.
+In this paper, we conduct an extensive scientific investigation on the computationally verified 16,000-instance Zenodo benchmark~\cite{williams2026knapsack}. We uncover an acute generalization paradox: models achieving near-perfect in-distribution accuracy collapse completely out-of-distribution. To resolve this vulnerability, we establish and validate a reliability-aware algorithm selection framework that combines pre-run features, ensemble dispersion uncertainty, and a feature-range outlier check.
 
 \section{Related Work}
 \label{sec:related_work}
@@ -76,7 +76,7 @@ In high-stakes operational settings, point estimates are inadequate for risk-ave
 Let an instance of 0/1 KP be denoted by the tuple $I = \langle n, C, \mathbf{w}, \mathbf{p} \rangle$, where $\mathbf{w} = (w_1, \dots, w_n) \in (\mathbb{Z}^+)^n$ and $\mathbf{p} = (p_1, \dots, p_n) \in (\mathbb{Z}^+)^n$.
 
 \subsection{Exact Optimization and Benchmark Certification}
-Exact solvers find an optimal binary vector $\mathbf{x}^* \in \{0, 1\}^n$ maximizing $\text{OPT}(I) = \sum_{i=1}^n p_i x_i^*$ subject to $\sum_{i=1}^n w_i x_i^* \le C$. In this study, exact benchmark solutions are certified by dynamic programming (for pseudo-polynomial scaling over moderate capacities, accounting for 11,877 instances) and branch-and-cut linear programming via CPLEX 22.1.1 (4,122 instances) and HiGHS (1 instance).
+Exact solvers find an optimal binary vector $\mathbf{x}^* \in \{0, 1\}^n$ maximizing $\text{OPT}(I) = \sum_{i=1}^n p_i x_i^*$ subject to $\sum_{i=1}^n w_i x_i^* \le C$. In this study, exact benchmark solutions are computationally verified by dynamic programming (for pseudo-polynomial scaling over moderate capacities, accounting for 11,877 instances) and branch-and-cut linear programming via CPLEX 22.1.1 (4,122 instances) and HiGHS (1 instance).
 
 \subsection{Dantzig Efficiency-Ordered Greedy Heuristic}
 Dantzig's greedy heuristic sorts items by non-increasing density ratios $r_i = p_i / w_i$ such that $r_{(1)} \ge r_{(2)} \ge \dots \ge r_{(n)}$ in $O(n \log n)$ time. Ties are broken deterministically by item index. Items are sequentially packed until the knapsack cannot accommodate the next candidate item. Let $G_d(I)$ denote the total feasible profit attained.
@@ -97,7 +97,7 @@ In the Zenodo benchmark, exactly one instance (\texttt{KB000838}, $n=10$, $C=260
 
 To guarantee full experimental reproducibility, our investigation evaluates the official 0/1 Knapsack Benchmark Dataset deposited on Zenodo~\cite{williams2026knapsack} (DOI: 10.5281/zenodo.21976185). The benchmark features a balanced, full-factorial design:
 \begin{equation}
-16 \text{ Dimensions } (n) \times 10 \text{ Hardness Families} \times 100 \text{ Replicates} = \mathbf{16,000 \text{ Certified Instances}}.
+16 \text{ Dimensions } (n) \times 10 \text{ Hardness Families} \times 100 \text{ Replicates} = \mathbf{16,000 \text{ Computationally Verified Instances}}.
 \end{equation}
 The 16 problem dimensions span three orders of magnitude:
 $$n \in \{10, 20, 30, 50, 75, 100, 150, 250, 400, 650, 1000, 1600, 2500, 4000, 6500, 10000\}.$$
@@ -145,7 +145,7 @@ The ten benchmark families represent distinct mathematical hardness regimes:
 \section{Pre-Run Feature Engineering and Zero-Leakage Policy}
 \label{sec:features}
 
-To ensure valid operational deployment, all features must be extractable strictly prior to executing any optimization algorithm. Any feature requiring $\text{OPT}(I)$, $G_d(I)$, $\Delta(I)$, solver runtimes, or post-run bitstrings constitutes fatal data leakage. Automated identifier and correlation audits confirm zero leakage across all candidate features.
+To ensure valid operational deployment, all features must be extractable strictly prior to executing any optimization algorithm. Any feature requiring $\text{OPT}(I)$, $G_d(I)$, $\Delta(I)$, solver runtimes, or post-run bitstrings constitutes fatal data leakage. No target-derived variables or solver-dependent information are used in feature construction. All features are extracted from the unsolved instance before heuristic or exact optimization.
 
 We evaluate two feature configurations:
 \begin{enumerate}
@@ -164,7 +164,7 @@ To establish unambiguous scientific provenance, all reported results are partiti
 \begin{itemize}
     \item \textbf{Category 1 (Original Manuscript Results):} Historical baselines from early single-seed exploratory runs.
     \item \textbf{Category 2 (Exploratory Results):} Intermediate diagnostic runs evaluating alternative splits.
-    \item \textbf{Category 3 (Final Validated Results):} Authoritative, multi-seed reproduced results on certified data with exact statistical tests and full timing overhead.
+    \item \textbf{Category 3 (Final Validated Results):} Authoritative, multi-seed reproduced results on computationally verified benchmark data with exact statistical tests and full timing overhead.
 \end{itemize}
 
 \subsection{Evaluated Model Architectures and Hyperparameters}
@@ -366,7 +366,7 @@ Hardness Family & Mean Residual (\%) & Mean $\hat{\sigma}$ (\%) & 2-$\sigma$ Cov
 To establish risk-averse operational deployment, we formulate a gated decision policy incorporating pre-run features, empirical dispersion risk scores ($\hat{\mu} + 2\hat{\sigma}$), and a feature-range outlier check.
 
 \subsection{Feature Space Specification}
-The operational algorithm selection policy deploys the verified \textbf{15-feature domain model} ($\mathcal{F}_{\text{ext}}$). As demonstrated in Section~\ref{sec:ablation}, augmenting the 13 baseline statistical moments with physical capacity-bottleneck features ($\kappa_{\text{avg}} = C / \mu_w$ and $\kappa_{\text{max}} = C / w_{\max}$) provides essential capacity grounding, reducing error by 14.50 percentage points (a 29.40\% relative error reduction) on \texttt{small\_capacity} and 4.84 percentage points (a 10.10\% relative reduction) on \texttt{greedy\_trap} without deteriorating transfer on neutral families. Online feature extraction takes $65.1\ \mu\text{s}$ per instance ($1.04$ seconds total across all 16,000 instances), ensuring zero data leakage.
+The operational algorithm selection policy deploys the verified \textbf{15-feature domain model} ($\mathcal{F}_{\text{ext}}$). As demonstrated in Section~\ref{sec:ablation}, augmenting the 13 baseline statistical moments with physical capacity-bottleneck features ($\kappa_{\text{avg}} = C / \mu_w$ and $\kappa_{\text{max}} = C / w_{\max}$) provides essential capacity grounding, reducing error by 14.50 percentage points (a 29.40\% relative error reduction) on \texttt{small\_capacity} and 4.84 percentage points (a 10.10\% relative reduction) on \texttt{greedy\_trap} without deteriorating transfer on neutral families. Online feature extraction takes $65.1\ \mu\text{s}$ per instance ($1.04$ seconds total across all 16,000 instances), with no target or solver leakage.
 
 \subsection{Decision Logic Formulation}
 Let $\tau \ge 0$ denote the maximum acceptable optimality gap (e.g., $\tau = 1.0\%$). For training set $\mathcal{D}_{\text{train}}$, define the coordinate-wise bounding box $[L_j, U_j]$:
@@ -379,7 +379,7 @@ The operational decision rule $S(I)$ routes instances according to:
 S(I) = \begin{cases} 
 \text{Exact}, & \text{if } \mathcal{O}(I) = 1 \quad \text{(Outlier Escalation)}, \\
 \text{Exact}, & \text{if } \hat{\mu}(I) + 2\hat{\sigma}(I) > \tau \quad \text{(Uncertainty Escalation)}, \\
-\text{Greedy}, & \text{if } \hat{\mu}(I) + 2\hat{\sigma}(I) \le \tau \quad \text{(Certified Acceptance)}.
+\text{Greedy}, & \text{if } \hat{\mu}(I) + 2\hat{\sigma}(I) \le \tau \quad \text{(Heuristic Acceptance)}.
 \end{cases}
 \end{equation}
 
@@ -514,14 +514,14 @@ Thus, while the portfolio provides an outstanding zero-cost heuristic defense, i
 
 \begin{enumerate}
     \item \textbf{The In-Distribution Illusion:} High cross-validation accuracy on random 80/20 splits ($R^2 = 0.989$) creates a false illusion of safety. Random splits interpolate across known family clusters. In open production systems, distribution shifts across combinatorial problem structures lead to negative out-of-fold explained variance ($R^2 = -1.42$).
-    \item \textbf{Empirical Uncertainty-Based Risk Screening:} Algorithm selectors must never deploy standalone point predictions without dispersion gating. While inter-tree dispersion $\hat{\sigma}$ exhibits an empirical coverage deficit (62.41\% on $\mathcal{F}_{\text{ext}}$ vs. 55.39\% on $\mathcal{F}_{\text{base}}$, deficits of 32.59 pp and 39.61 pp below nominal 95\%), it provides an effective relative risk filter ($\text{ROC-AUC} = 0.9474$ on $\mathcal{F}_{\text{ext}}$, 0.6685 on $\mathcal{F}_{\text{base}}$) that mitigates catastrophic regret by escalating uncertain instances. Dispersion signals relative risk but provides no theoretical coverage guarantee outside training hulls.
+    \item \textbf{Empirical Uncertainty-Based Risk Screening:} The results suggest that standalone point predictions should be supplemented by uncertainty-based risk screening when deploying algorithm selectors under structural distribution shift. While inter-tree dispersion $\hat{\sigma}$ exhibits an empirical coverage deficit (62.41\% on $\mathcal{F}_{\text{ext}}$ vs. 55.39\% on $\mathcal{F}_{\text{base}}$, deficits of 32.59 pp and 39.61 pp below nominal 95\%), it provides an effective relative risk filter ($\text{ROC-AUC} = 0.9474$ on $\mathcal{F}_{\text{ext}}$, 0.6685 on $\mathcal{F}_{\text{base}}$) that mitigates catastrophic regret by escalating uncertain instances. Dispersion signals relative risk but provides no theoretical coverage guarantee outside training hulls.
     \item \textbf{Algorithmic Diversity vs. Supervised Tuning:} Combining complementary polynomial-time greedy heuristics (density-, profit-, and weight-ordered greedy heuristics) provides immediate empirical immunity against adversarial single-item density traps (0.00\% gap on \texttt{greedy\_trap}), where supervised regressors collapse completely. However, combinatorial packing slacks on \texttt{subset\_sum} and \texttt{small\_capacity} leave non-zero regret (up to 16.64\%), confirming that heuristic diversification complements, but cannot replace, exact solver escalation.
 \end{enumerate}
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-In this paper, we audited and extended an empirical study on predicting greedy algorithm optimality gaps in the 0/1 Knapsack Problem across unseen instance families using the certified 16,000-instance Zenodo benchmark. We demonstrated that standard supervised regressors suffer severe out-of-distribution failure under family shift. To overcome this limitation, we formulated and validated a reliability-aware algorithm selection policy that slashes realized suboptimality to 0.0370\% and tolerance violations to 0.83\% (133 / 16,000 instances) while achieving a 92.21\% net wall-clock time reduction ($12.84\times$ speedup, 275.13 s runtime) on the benchmark. Concurrently, an $O(n \log n)$ tri-heuristic portfolio achieves an average suboptimality gap of 0.2368\% with zero exact-solver invocations. Future research will investigate conformalized selection procedures with theoretical finite-sample coverage guarantees under distribution shift.
+In this paper, we audited and extended an empirical study on predicting greedy algorithm optimality gaps in the 0/1 Knapsack Problem across unseen instance families using the computationally verified 16,000-instance Zenodo benchmark. We demonstrated that standard supervised regressors suffer severe out-of-distribution failure under family shift. To overcome this limitation, we formulated and validated a reliability-aware algorithm selection policy that slashes realized suboptimality to 0.0370\% and tolerance violations to 0.83\% (133 / 16,000 instances) while achieving a 92.21\% net wall-clock time reduction ($12.84\times$ speedup, 275.13 s runtime) on the benchmark. Concurrently, an $O(n \log n)$ tri-heuristic portfolio achieves an average suboptimality gap of 0.2368\% with zero exact-solver invocations. Future research will investigate conformalized selection procedures with theoretical finite-sample coverage guarantees under distribution shift.
 
 \bibliography{references}
 \bibliographystyle{plain}

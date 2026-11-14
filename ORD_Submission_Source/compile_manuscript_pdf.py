@@ -682,15 +682,15 @@ def render_page_8(pdf=None, save_img=True):
     ax = fig.add_axes([0, 0, 1, 1])
     ax.axis("off")
 
-    ax.text(0.05, 0.932, "13. COMPUTATIONAL COMPLEXITY & RUNTIME MICROBENCHMARKS", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.940, "13. COMPUTATIONAL COMPLEXITY & RUNTIME MICROBENCHMARKS", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
     p13_raw = (
         "All components were profiled on identical hardware (Intel Core i7-12700H, 32GB RAM). Rigorous accounting distinguishes offline\n"
         "model training from online inference. Table 7 demonstrates that the online ML selection overhead is negligible."
     )
-    ax.text(0.05, 0.912, p13_raw, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.918, p13_raw, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
 
     t7_title = "Table 7: Component-Level Execution Time Microbenchmarks Across 16,000 Benchmark Instances"
-    ax.text(0.05, 0.870, t7_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.882, t7_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
 
     data_t7 = [
         ["Online Feature Extraction (15 Features)", "O(n)", "65.10 microsec", "+/- 4.20 microsec", "[64.84, 65.36] microsec"],
@@ -702,28 +702,28 @@ def render_page_8(pdf=None, save_img=True):
     ]
     col_t7 = ["Operational Component", "Complexity", "Mean Runtime", "Std Dev", "95% Confidence Interval"]
     col_w_t7 = [0.35, 0.13, 0.16, 0.16, 0.20]
-    # Tightened Table 7 to 0.100 height
-    tab7 = ax.table(cellText=data_t7, colLabels=col_t7, colWidths=col_w_t7, loc="upper left", bbox=[0.05, 0.755, 0.90, 0.100])
+    tab7 = ax.table(cellText=data_t7, colLabels=col_t7, colWidths=col_w_t7, loc="upper left", bbox=[0.05, 0.748, 0.90, 0.108])
     tab7.auto_set_font_size(False)
     tab7.set_fontsize(7.0)
     for k, cell in tab7.get_celld().items():
         cell.set_edgecolor("#cbd5e0")
         if k[0] == 0:
             cell.set_facecolor("#1a365d")
-            cell.set_text_props(color="#ffffff", weight="bold")
+            cell.set_text_props(color="#ffffff", weight="bold", fontsize=7.2)
+            cell.set_height(cell.get_height() * 1.35)
         elif k[0] % 2 == 0:
             cell.set_facecolor("#f8fafc")
 
-    ax.text(0.05, 0.738, "14. COMPARATIVE EVALUATION OF OPERATIONAL POLICIES", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.730, "14. COMPARATIVE EVALUATION OF OPERATIONAL POLICIES", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
     p14_raw = (
         "Table 8 presents the end-to-end operational performance of the deployed reliability-aware selection policy against standard baselines.\n"
         "At tolerance tau = 1.0%, Reliability-Gated selection slashes realized suboptimality to 0.0370% while saving 92.21% of wall-clock time\n"
         "(275.13 s total online runtime, representing a 12.84x speedup over exact solving)."
     )
-    ax.text(0.05, 0.718, p14_raw, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.710, p14_raw, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
 
     t8_title = "Table 8: Operational Performance of Selection Policies Across All 16,000 Instances Under LOFO (tau = 1.0%)"
-    ax.text(0.05, 0.672, t8_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.665, t8_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
 
     data_t8 = [
         ["Always Exact (DP / CPLEX)", "0.0000%", "0.00%*", "0 (0.00%)", "100.00%", "3,531.90 s", "0.00%", "1.00x", "0.3239"],
@@ -745,15 +745,16 @@ def render_page_8(pdf=None, save_img=True):
         "Speedup\nFactor",
         "Routing\nF1 Score"
     ]
-    col_w_t8 = [0.18, 0.10, 0.10, 0.13, 0.10, 0.10, 0.10, 0.09, 0.10]
-    tab8 = ax.table(cellText=data_t8, colLabels=col_t8, colWidths=col_w_t8, loc="upper left", bbox=[0.05, 0.525, 0.90, 0.130])
+    col_w_t8 = [0.22, 0.095, 0.095, 0.135, 0.095, 0.095, 0.090, 0.085, 0.090]
+    tab8 = ax.table(cellText=data_t8, colLabels=col_t8, colWidths=col_w_t8, loc="upper left", bbox=[0.05, 0.495, 0.90, 0.148])
     tab8.auto_set_font_size(False)
     tab8.set_fontsize(7.0)
     for k, cell in tab8.get_celld().items():
         cell.set_edgecolor("#cbd5e0")
         if k[0] == 0:
             cell.set_facecolor("#1a365d")
-            cell.set_text_props(color="#ffffff", weight="bold")
+            cell.set_text_props(color="#ffffff", weight="bold", fontsize=6.5)
+            cell.set_height(cell.get_height() * 2.0)
         elif k[0] == 7:
             cell.set_facecolor("#e6fffa")
             cell.set_text_props(weight="bold")
@@ -764,7 +765,7 @@ def render_page_8(pdf=None, save_img=True):
         else:
             cell.set_text_props(ha="center")
 
-    # Enlarged Table 8 notes area with generous vertical room (0.508 down to 0.350) and 7.0pt font
+    # Table 8 notes
     p8_n1 = "Max Regret & Benchmark Conventions: Max Regret measures maximum suboptimality specifically among un-escalated instances accepted by the heuristic. For the Always Exact policy, Max Regret is defined as zero because no instances are accepted without exact optimization. For the Tri-Heuristic Portfolio, maximum observed regret is 15.64% (on instance KB000888, small_capacity). For the Reliability-Gated policy at tau = 1.0%, maximum un-escalated regret is 5.84% (instance KB002585, almost_equal_weights; realized regret 4.84%). Violations counts un-escalated instances exceeding tau = 1.0% (133 / 16,000 = 0.83%)."
     p8_n2 = "Runtime Accounting: Deployed runtime of 275.13 s comprises 273.57 s exact solver execution (8,168 escalated instances) + 1.19 s online feature extraction and inference across all 16,000 instances + 0.37 s accepted heuristic execution (7,832 instances)."
     p8_n3 = "Routing F1 Score: Evaluates binary escalation decision quality in detecting instances with suboptimality exceeding tolerance tau = 1.0% (safety recall = 95.70%, intercepting 2,959 of 3,092 violations). Boldface indicates primary deployed configuration."
@@ -774,15 +775,15 @@ def render_page_8(pdf=None, save_img=True):
         textwrap.fill(p8_n2, width=115),
         textwrap.fill(p8_n3, width=115)
     ])
-    ax.text(0.05, 0.508, note_wrapped, fontsize=6.8, style="italic", color="#742a2a", linespacing=1.16, va="top")
+    ax.text(0.05, 0.478, note_wrapped, fontsize=6.8, style="italic", color="#742a2a", linespacing=1.16, va="top")
 
-    # ENLARGED FIGURE 5: from 0.165 to 0.240 height! (+45% taller)
+    # ENLARGED FIGURE 5: from 0.165 to 0.235 height!
     f5_path = os.path.join(FIG_DIR, "fig5_decision_support_tradeoff.png")
     if not os.path.exists(f5_path):
         f5_path = os.path.join(WORKSPACE_ROOT, "figures", "fig5_decision_support_tradeoff.png")
     if os.path.exists(f5_path):
         img5 = mpimg.imread(f5_path)
-        ax_sub = fig.add_axes([0.14, 0.082, 0.72, 0.240])
+        ax_sub = fig.add_axes([0.14, 0.082, 0.72, 0.235])
         ax_sub.imshow(img5)
         ax_sub.axis("off")
     ax.text(0.50, 0.060, "Figure 5: Realized Suboptimality vs. Exact Solver Invocation Rate Across Evaluated Selection Policies", fontsize=8.0, color="#4a5568", ha="center", va="top")

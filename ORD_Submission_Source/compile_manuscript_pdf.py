@@ -801,39 +801,75 @@ def render_page_9(pdf=None, save_img=True):
     ax.axis("off")
 
     # 1. Section 14.1 Heading & Introduction
-    ax.text(0.05, 0.932, "14.1 ROUTING F1: FORMULATION AND CONFUSION MATRIX ANALYSIS", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.940, "14.1 ROUTING F1: FORMULATION AND CONFUSION MATRIX ANALYSIS", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
     
-    p1 = (
-        "Algorithm selection is formalized as a binary safety classification problem over all 16,000 instances to identify\n"
-        "cases where greedy execution would violate tolerance tau (Delta(I) > tau at tau = 1.0%):\n"
-        "• Positive Class (y = 1): Instances requiring exact escalation (Delta > 1.0%, 3,092 instances, 19.32% of benchmark).\n"
-        "• Negative Class (y = 0): Instances where greedy heuristic is acceptable (Delta <= 1.0%, 12,908 instances, 80.68% of benchmark).\n"
-        "• Routing Precision = TP / (TP + FP) measures computational efficiency (fraction of escalations genuinely requiring exact solving).\n"
-        "• Routing Recall = TP / (TP + FN) measures decision safety (fraction of tolerance violations successfully intercepted).\n"
-        "• Routing F1 = 2 * (Precision * Recall) / (Precision + Recall) provides the harmonic evaluation of operational safety."
+    p1_lines = (
+        r"Algorithm selection is formalized as a binary safety classification problem over all 16,000 instances to identify" "\n"
+        r"cases where greedy execution would violate tolerance $\tau$ ($\Delta(I) > \tau$ at $\tau = 1.0\%$):" "\n"
+        r"• Positive Class ($y = 1$): Requires exact escalation ($\Delta > 1.0\%$, 3,092 instances, 19.32% of benchmark)." "\n"
+        r"• Negative Class ($y = 0$): Greedy heuristic is acceptable ($\Delta \leq 1.0\%$, 12,908 instances, 80.68% of benchmark)." "\n"
+        r"• Routing Precision = $\mathrm{TP}/(\mathrm{TP}+\mathrm{FP})$;  Routing Recall = $\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$;  Routing $\mathrm{F}_1 = 2 \cdot (\mathrm{Prec} \cdot \mathrm{Rec})/(\mathrm{Prec} + \mathrm{Rec})$."
     )
-    ax.text(0.05, 0.912, p1, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.918, p1_lines, fontsize=6.8, color="#2d3748", linespacing=1.16, va="top")
 
-    # Improved spacing and structured card for Confusion Matrix
-    box_cm = plt.Rectangle((0.05, 0.720), 0.895, 0.090, fill=True, color="#f8fafc", ec="#cbd5e0", lw=0.8)
-    ax.add_patch(box_cm)
-    ax.text(0.07, 0.802, "Empirical Confusion Matrix Breakdown (tau = 1.0%, N = 16,000 Instances):", fontsize=8.2, fontweight="bold", color="#0f2942", va="top")
-    
-    cm_left = (
-        "• True Positives (TP): 2,959 instances\n"
-        "  (intercepted violations; 95.70% recall)\n"
-        "• False Positives (FP): 5,209 instances\n"
-        "  (cautious conservative exact escalations)"
-    )
-    cm_right = (
-        "• False Negatives (FN): 133 instances\n"
-        "  (un-escalated escapes; 0.83% rate)\n"
-        "• True Negatives (TN): 7,699 instances\n"
-        "  (safely delegated to Dantzig greedy)"
-    )
-    ax.text(0.07, 0.785, cm_left, fontsize=6.8, color="#2d3748", linespacing=1.22, va="top")
-    ax.text(0.52, 0.785, cm_right, fontsize=6.8, color="#2d3748", linespacing=1.22, va="top")
+    # Confusion Matrix Title
+    cm_title = r"Table 9: Empirical Confusion Matrix for Deployed Reliability Policy ($\tau = 1.0\%$, $N = 16,000$ Instances)"
+    ax.text(0.05, 0.852, cm_title, fontsize=8.0, fontweight="bold", color="#0f2942", va="top")
 
+    # Confusion Matrix as an Academic Table
+    col_labels = [
+        "Ground Truth Condition",
+        "Predicted Escalation (Exact)",
+        "Predicted Delegation (Heuristic)",
+        "Total Ground Truth"
+    ]
+    data_cm = [
+        [
+            "Actual Violation\n(Delta > 1.0%)",
+            "True Positive (TP): 2,959\n(95.70% Safety Recall; Intercepted)",
+            "False Negative (FN): 133\n(0.83% of Benchmark; Escapes)",
+            "3,092\n(19.32%)"
+        ],
+        [
+            "Actual Acceptable\n(Delta <= 1.0%)",
+            "False Positive (FP): 5,209\n(Conservative Exact Escalations)",
+            "True Negative (TN): 7,699\n(Safely Delegated to Greedy)",
+            "12,908\n(80.68%)"
+        ],
+        [
+            "Total Predicted",
+            "8,168 (51.05% Escalated)",
+            "7,832 (48.95% Delegated)",
+            "N = 16,000\n(100.0%)"
+        ]
+    ]
+    col_w_cm = [0.22, 0.30, 0.30, 0.18]
+    tab_cm = ax.table(cellText=data_cm, colLabels=col_labels, colWidths=col_w_cm, loc="upper left", bbox=[0.05, 0.700, 0.90, 0.114])
+    tab_cm.auto_set_font_size(False)
+    tab_cm.set_fontsize(6.8)
+    for k, cell in tab_cm.get_celld().items():
+        cell.set_edgecolor("#cbd5e0")
+        if k[0] == 0:
+            cell.set_facecolor("#1a365d")
+            cell.set_text_props(color="#ffffff", weight="bold", fontsize=7.0)
+            cell.set_height(cell.get_height() * 1.30)
+        elif k[0] == 3 or k[1] == 3:
+            cell.set_facecolor("#edf2f7")
+            cell.set_text_props(weight="bold")
+        elif k[1] == 0:
+            cell.set_facecolor("#f8fafc")
+            cell.set_text_props(weight="bold", ha="left")
+        elif k == (1, 1) or k == (2, 2):
+            cell.set_facecolor("#e6fffa") # Mint highlight for correct decisions
+            cell.set_text_props(ha="center")
+        elif k == (1, 2):
+            cell.set_facecolor("#fff5f5") # Soft red highlight for FN escapes
+            cell.set_text_props(ha="center", color="#9b2c2c")
+        elif k == (2, 1):
+            cell.set_facecolor("#f8fafc") # Neutral for FP conservative escalations
+            cell.set_text_props(ha="center")
+
+    # Comparative baseline evaluation text
     p2_comp = (
         "Comparative Baseline Evaluation:\n"
         "• Deployed 15-Feature Policy (F_ext): Safety Recall = 95.70%, Precision = 36.23%, Safety F1 = 0.5256 (Diagnostic F1 = 0.6798).\n"
@@ -842,10 +878,10 @@ def render_page_9(pdf=None, save_img=True):
         "• Naive Point Gating: Incurs 484 escapes (3.02%) on F_ext and 1,353 escapes (8.46%) on F_base due to lack of dispersion gating.\n"
         "• Standalone Baselines: Always Exact achieves Recall = 100.0%, F1 = 0.3239; Always Greedy achieves F1 = 0.0000."
     )
-    ax.text(0.05, 0.705, p2_comp, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.684, p2_comp, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
 
     # Section 15 Heading
-    ax.text(0.05, 0.605, "15. THE TRI-HEURISTIC PORTFOLIO: EMPIRICAL PERFORMANCE & EXPLICIT LIMITATIONS", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
+    ax.text(0.05, 0.590, "15. THE TRI-HEURISTIC PORTFOLIO: EMPIRICAL PERFORMANCE & EXPLICIT LIMITATIONS", fontsize=10.0, fontweight="bold", color="#0f2942", va="top")
 
     p3 = (
         "15.1 Formulation and Empirical Results: For zero-exact-solver environments, we evaluate an O(n log n) portfolio selecting\n"
@@ -854,7 +890,7 @@ def render_page_9(pdf=None, save_img=True):
         "Across all 16,000 benchmark instances, portfolio gap averages 0.2368% (median 0.0000%, 75th percentile 0.0163%) in 1.60 s total runtime\n"
         "(2,207x speedup over exact solving) with zero exact solver invocations."
     )
-    ax.text(0.05, 0.585, p3, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
+    ax.text(0.05, 0.570, p3, fontsize=6.8, color="#2d3748", linespacing=1.14, va="top")
 
     # Section 15.2 Scientific Limitations Box
     box_lim = plt.Rectangle((0.05, 0.435), 0.90, 0.078, fill=True, color="#fff5f5", ec="#e53e3e", lw=1.0)
